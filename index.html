@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotted Zebra 2027 booking board</title>
-<meta name="claude:search" content="A booking dashboard for a Seattle-area rock cover band planning its 2027 shows. It lists small-band-friendly venues across Seattle, Tacoma and the Eastside with cover charges, ratings, clientele and booking requirements, plus festivals, city concert series and other events with application status, deadlines and links. A booking checklist lists the tasks in order. A month-by-month plan sets how many shows of each kind to play and lists the dates the band is free. Filter by priority, region, fit and status, and update statuses and notes together as a band, and read a month-by-month application calendar and booking playbook.">
+<meta name="claude:search" content="A booking dashboard for a Seattle-area rock cover band planning its 2027 shows. It lists small-band-friendly venues across Seattle, Tacoma and the Eastside with cover charges, ratings, clientele and booking requirements, plus festivals, city concert series and other events with application status, deadlines and links. A booking checklist lists the tasks in order. A month-by-month plan sets how many shows of each kind to play and lists the dates the band is free. Filter by priority, region, fit and status, and update statuses and notes together as a band, and read a month-by-month application calendar and the band's standard email template.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ nav a:hover{border-color:var(--ink)}
 </div></header>
 <div class="wrap"><div class="join" id="join"></div></div>
 <nav aria-label="Sections"><div class="wrap" id="tabs">
-  <a href="#overview">Overview</a><a href="#schedule">Schedule</a><a href="#checklist">Checklist</a><a href="#venues">Venues</a><a href="#events">Festivals &amp; events</a><a href="#calendar">Calendar</a><a href="#activity">Activity</a><a href="#playbook">Playbook</a>
+  <a href="#overview">Overview</a><a href="#schedule">Schedule</a><a href="#checklist">Checklist</a><a href="#venues">Venues</a><a href="#events">Festivals &amp; events</a><a href="#calendar">Calendar</a><a href="#activity">Activity</a><a href="#playbook">Email template</a>
 </div></nav>
 
 <style>
@@ -254,24 +254,46 @@ function renderCalendar(){
   <h2>Deadlines with a date</h2><p class="lede">Confirmed deadlines, plus last cycle's dates moved to the same day this season as a guide. The last column shows what the organizer actually published.</p>
   <div class="tablewrap"><table><thead><tr><th>Date, or expected</th><th>Event</th><th>Status</th><th>Deadline as published</th></tr></thead><tbody>${dated.map(e=>`<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(e.deadline_iso)}</td><td>${isUrl(e.application_link)?`<a href="${esc(e.application_link)}" target="_blank" rel="noopener">${esc(e.name)}</a>`:esc(e.name)}<br><span class="meta">${esc(e.city||'')}</span></td><td>${esc(e.application_status)}</td><td>${esc(e.application_deadline)}</td></tr>`).join('')}</tbody></table></div>`;
 }
+const TPL=`Subject: Live music inquiry: Spotted Zebra (rock covers), [month] [days]
+
+Hi [venue or booker's name],
+
+I'm Spencer from Spotted Zebra and we are a cover band from the greater Seattle area playing rock favorites from the 70s to today. We would love to play [one of your Friday or Saturday music nights / event name].
+
+Open dates for us:
+- [date]
+- [date]
+- [date]
+
+Quick details:
+- Sets: We can play up to three sets of 45 to 60 minutes, so we can cover the evening.
+- Sound: We can use your system or bring our own amps and PAs.
+- Promotion: We heavily promote on socials before every show.
+
+Links:
+- Website: https://spottedzebra.party
+- Videos: https://spottedzebra.party/videos
+- Press kit: attached, and at https://drive.google.com/file/d/1QqiNoVXQ3qZYYL0hUzrQ02L4DjNOvd1w/view?usp=drive_link
+- Instagram: https://www.instagram.com/spottedzebramusic/
+- YouTube: https://www.youtube.com/@SpottedZebraMusic
+- Facebook: https://www.facebook.com/spottedzebramusic
+
+If those dates are taken, we're open to later ones. Who is the best person to talk to about the music calendar?
+
+Thanks,
+[Your name] | Spotted Zebra
+SpottedZebraMusic@gmail.com`;
+const LINKS=[['Website','https://spottedzebra.party'],['Videos','https://spottedzebra.party/videos'],['Press kit','https://drive.google.com/file/d/1QqiNoVXQ3qZYYL0hUzrQ02L4DjNOvd1w/view?usp=drive_link'],['Instagram','https://www.instagram.com/spottedzebramusic/'],['YouTube','https://www.youtube.com/@SpottedZebraMusic'],['Facebook','https://www.facebook.com/spottedzebramusic'],['Booking email','SpottedZebraMusic@gmail.com']];
 function renderPlaybook(){
-  const P=D.planning||{};const ul=a=>`<ul class="plain">${(a||[]).map(t=>`<li>${linkify(t)}</li>`).join('')}</ul>`;
-  const G=D.plan||{};
-  $('#playbook').innerHTML=`<h2>The band's gig plan</h2><div class="goal"><div class="eyebrow">Goal</div><p>${esc(G.goal||'')}</p></div>
-  <h3 class="sub3">What we need</h3>${ul(G.needs)}<h3 class="sub3">The plan at a glance</h3>${ul(G.glance)}
-  <h3 class="sub3">How we approach festivals</h3>${ul(G.festivals)}<h3 class="sub3">Booking kit checklist</h3>${ul(G.kit)}
-  <h3 class="sub3">Pitch email template</h3><pre class="tpl">${esc(G.template||'')}</pre>
-  <h3 class="sub3">How we track it</h3>${ul(G.tracking)}<h3 class="sub3">Other leads and fixes</h3>${ul(G.other)}
-  <h2>Pay benchmarks</h2>
-  <div class="tablewrap"><table><thead><tr><th>Gig type</th><th>Typical pay</th><th>Basis</th></tr></thead><tbody>${(P.pay_benchmarks||[]).map(r=>`<tr><td>${esc(r.gig_type)}</td><td>${esc(r.typical_pay)}</td><td>${linkify(r.source_or_basis)}</td></tr>`).join('')}</tbody></table></div>
-  <h2>Season strategy</h2>${ul(D.strategy)}
-  <h2>Market tips</h2>${ul(P.tips)}
-  <h2>Press kit checklist</h2>${ul(P.epk_checklist)}
-  <h2>Paperwork and admin</h2>
-  <div class="tablewrap"><table><thead><tr><th>Topic</th><th>Detail</th></tr></thead><tbody>${(P.requirements_and_admin||[]).map(r=>`<tr><td>${esc(r.topic)}</td><td>${linkify(r.detail)}${isUrl(r.source)?` <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`).join('')}</tbody></table></div>
-  <h2>Booking channels</h2>
-  <div class="tablewrap"><table><thead><tr><th>Channel</th><th>What it is</th><th>Worth it?</th></tr></thead><tbody>${(P.booking_channels||[]).map(r=>`<tr><td>${isUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}</td><td>${esc(r.what_it_is)}</td><td>${esc(r.worth_it_for_cover_band)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#playbook').innerHTML=`<h2>Email template</h2><p class="lede">The standard pitch. Copy it, fill in the brackets and attach the press kit.</p>
+  <div class="btns" style="margin:0 0 10px"><button class="btn" type="button" data-copy="tpl">Copy the template</button><span class="meta" id="copied" role="status"></span></div>
+  <pre class="tpl">${esc(TPL)}</pre>
+  <h2>Our links</h2>
+  <div class="list">${LINKS.map((l,i)=>`<div class="card"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><b>${esc(l[0])}</b><div class="meta" style="overflow-wrap:anywhere">${isUrl(l[1])?`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[1])}</a>`:esc(l[1])}</div></div><button class="chip" type="button" data-copy="${i}">Copy</button></div></div>`).join('')}</div>`;
 }
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const k=c.dataset.copy,txt=k==='tpl'?TPL:LINKS[+k][1];
+  const done=ok=>{if(k==='tpl'){const m=$('#copied');if(m)m.textContent=ok?'Copied.':'Copy did not work here. Select the text below instead.'}else{c.textContent=ok?'Copied':'Select it'}};
+  try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(_){done(false)}});
 const R={overview:renderOverview,checklist:renderChecklist,schedule:renderSchedule,venues:renderVenues,events:renderEvents,calendar:renderCalendar,activity:renderActivity,playbook:renderPlaybook};
 function show(){
   let id=(location.hash||'').slice(1);if(!R[id])id='overview';
