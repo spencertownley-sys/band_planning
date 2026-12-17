@@ -120,6 +120,7 @@ button.btn{border:1.5px solid var(--ink);cursor:pointer}
 .joinrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.joinrow .search{flex:1 1 130px;width:auto}
 .band{margin-top:12px;padding:12px;border:1.5px solid var(--ink);border-radius:6px;display:flex;flex-direction:column;gap:6px}
 .bnote{margin:6px 0 0;font-size:14px;border-top:1px dashed var(--line);padding-top:6px;overflow-wrap:anywhere}
+.tplrich{white-space:normal}.tplrich p{margin:0 0 10px}.tplrich ul{margin:0 0 10px;padding-left:20px}.tplrich p:last-child{margin-bottom:0}
 .note{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:10px 12px;margin-top:18px;max-width:75ch}
 </style>
 <main><div class="wrap">
@@ -254,46 +255,31 @@ function renderCalendar(){
   <h2>Deadlines with a date</h2><p class="lede">Confirmed deadlines, plus last cycle's dates moved to the same day this season as a guide. The last column shows what the organizer actually published.</p>
   <div class="tablewrap"><table><thead><tr><th>Date, or expected</th><th>Event</th><th>Status</th><th>Deadline as published</th></tr></thead><tbody>${dated.map(e=>`<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(e.deadline_iso)}</td><td>${isUrl(e.application_link)?`<a href="${esc(e.application_link)}" target="_blank" rel="noopener">${esc(e.name)}</a>`:esc(e.name)}<br><span class="meta">${esc(e.city||'')}</span></td><td>${esc(e.application_status)}</td><td>${esc(e.application_deadline)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-const TPL=`Subject: Live music inquiry: Spotted Zebra (rock covers), [month] [days]
-
-Hi [venue or booker's name],
-
-I'm Spencer from Spotted Zebra and we are a cover band from the greater Seattle area playing rock favorites from the 70s to today. We would love to play [one of your Friday or Saturday music nights / event name].
-
-Open dates for us:
-- [date]
-- [date]
-- [date]
-
-Quick details:
-- Sets: We can play up to three sets of 45 to 60 minutes, so we can cover the evening.
-- Sound: We can use your system or bring our own amps and PAs.
-- Promotion: We heavily promote on socials before every show.
-
-Links:
-- Website: https://spottedzebra.party
-- Videos: https://spottedzebra.party/videos
-- Press kit: attached, and at https://drive.google.com/file/d/1QqiNoVXQ3qZYYL0hUzrQ02L4DjNOvd1w/view?usp=drive_link
-- Instagram: https://www.instagram.com/spottedzebramusic/
-- YouTube: https://www.youtube.com/@SpottedZebraMusic
-- Facebook: https://www.facebook.com/spottedzebramusic
-
-If those dates are taken, we're open to later ones. Who is the best person to talk to about the music calendar?
-
-Thanks,
-[Your name] | Spotted Zebra
-SpottedZebraMusic@gmail.com`;
+const SUBJ='Live music inquiry: Spotted Zebra (rock covers), [month] [days]';
+const L=(t,u)=>`<a href="${u}">${t}</a>`;
+const TPL_HTML=`<p>Hi [venue or booker's name],</p>
+<p>I'm Spencer from <a href="https://spottedzebra.party">Spotted Zebra</a> and we are a cover band from the greater Seattle area playing rock favorites from the 70s to today. We would love to play [one of your Friday or Saturday music nights / event name].</p>
+<p>Open dates for us:</p><ul><li>[date]</li><li>[date]</li><li>[date]</li></ul>
+<p>Quick details:</p><ul><li>Sets: We can play up to three sets of 45 to 60 minutes, so we can cover the evening.</li><li>Sound: We can use your system or bring our own amps and PAs.</li><li>Promotion: We heavily promote on socials before every show.</li></ul>
+<p>Links:</p><ul><li>${L('Website','https://spottedzebra.party')}</li><li>${L('Live videos','https://spottedzebra.party/videos')}</li><li>Our press kit is attached and ${L('available here','https://drive.google.com/file/d/1QqiNoVXQ3qZYYL0hUzrQ02L4DjNOvd1w/view?usp=drive_link')}</li><li>${L('Instagram','https://www.instagram.com/spottedzebramusic/')}</li><li>${L('YouTube','https://www.youtube.com/@SpottedZebraMusic')}</li><li>${L('Facebook','https://www.facebook.com/spottedzebramusic')}</li></ul>
+<p>If those dates are taken, we're open to later ones. Who is the best person to talk to about the music calendar?</p>
+<p>Thanks,<br>[Your name] | Spotted Zebra<br><a href="mailto:SpottedZebraMusic@gmail.com">SpottedZebraMusic@gmail.com</a></p>`;
+const TPL_TEXT=()=>{const d=document.createElement('div');d.innerHTML=TPL_HTML.replace(/<li>/g,'<li>- ').replace(/<\/(p|li|ul)>/g,'</$1>\n').replace(/<br>/g,'\n');return d.textContent.replace(/\n{3,}/g,'\n\n').trim()};
 const LINKS=[['Website','https://spottedzebra.party'],['Videos','https://spottedzebra.party/videos'],['Press kit','https://drive.google.com/file/d/1QqiNoVXQ3qZYYL0hUzrQ02L4DjNOvd1w/view?usp=drive_link'],['Instagram','https://www.instagram.com/spottedzebramusic/'],['YouTube','https://www.youtube.com/@SpottedZebraMusic'],['Facebook','https://www.facebook.com/spottedzebramusic'],['Booking email','SpottedZebraMusic@gmail.com']];
 function renderPlaybook(){
-  $('#playbook').innerHTML=`<h2>Email template</h2><p class="lede">The standard pitch. Copy it, fill in the brackets and attach the press kit.</p>
-  <div class="btns" style="margin:0 0 10px"><button class="btn" type="button" data-copy="tpl">Copy the template</button><span class="meta" id="copied" role="status"></span></div>
-  <pre class="tpl">${esc(TPL)}</pre>
+  $('#playbook').innerHTML=`<h2>Email template</h2><p class="lede">The standard pitch, with our links built into the words. Copy it, paste it into an email, fill in the brackets and attach the press kit.</p>
+  <div class="card"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><b>Subject</b><div class="meta" style="overflow-wrap:anywhere">${esc(SUBJ)}</div></div><button class="chip" type="button" data-copy="subj">Copy</button></div></div>
+  <div class="btns" style="margin:12px 0 10px"><button class="btn" type="button" data-copy="tpl">Copy the email</button><span class="meta" id="copied" role="status"></span></div>
+  <div class="tpl tplrich" id="tplbody">${TPL_HTML}</div>
   <h2>Our links</h2>
   <div class="list">${LINKS.map((l,i)=>`<div class="card"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><b>${esc(l[0])}</b><div class="meta" style="overflow-wrap:anywhere">${isUrl(l[1])?`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[1])}</a>`:esc(l[1])}</div></div><button class="chip" type="button" data-copy="${i}">Copy</button></div></div>`).join('')}</div>`;
 }
-document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const k=c.dataset.copy,txt=k==='tpl'?TPL:LINKS[+k][1];
-  const done=ok=>{if(k==='tpl'){const m=$('#copied');if(m)m.textContent=ok?'Copied.':'Copy did not work here. Select the text below instead.'}else{c.textContent=ok?'Copied':'Select it'}};
-  try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(_){done(false)}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;const k=c.dataset.copy;
+  const done=ok=>{if(k==='tpl'){const m=$('#copied');if(m)m.textContent=ok?'Copied with links.':'Copy did not work here. Select the email below and copy it by hand.'}else{c.textContent=ok?'Copied':'Select it'}};
+  try{if(k==='tpl'){const plain=TPL_TEXT();
+      if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([TPL_HTML],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]).then(()=>done(true),()=>navigator.clipboard.writeText(plain).then(()=>done(true),()=>done(false)))}
+      else navigator.clipboard.writeText(plain).then(()=>done(true),()=>done(false))}
+    else navigator.clipboard.writeText(k==='subj'?SUBJ:LINKS[+k][1]).then(()=>done(true),()=>done(false))}catch(_){done(false)}});
 const R={overview:renderOverview,checklist:renderChecklist,schedule:renderSchedule,venues:renderVenues,events:renderEvents,calendar:renderCalendar,activity:renderActivity,playbook:renderPlaybook};
 function show(){
   let id=(location.hash||'').slice(1);if(!R[id])id='overview';
