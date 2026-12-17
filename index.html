@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotted Zebra 2027 booking board</title>
+<meta name="claude:search" content="A booking dashboard for a Seattle-area rock cover band planning its 2027 shows. It lists small-band-friendly venues across Seattle, Tacoma and the Eastside with cover charges, ratings, clientele and booking requirements, plus festivals, city concert series and other events with application status, deadlines and links. A booking checklist lists the tasks in order. A month-by-month plan sets how many shows of each kind to play and lists the dates the band is free. Filter by priority, region, fit and status, and update statuses and notes together as a band, and read a month-by-month application calendar and booking playbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: gig-poster board. Ink on paper, zebra-stripe header band, one hot magenta accent. Mobile-first single column, cards that expand. */
+:root{--paper:#f4f3f0;--card:#ffffff;--ink:#17161b;--muted:#5d5a66;--line:#dcd9e0;--accent:#b8145a;--accent-ink:#ffffff;--good:#17713f;--good-bg:#dff3e6;--warn:#8a5a00;--warn-bg:#fbeecb;--bad:#a3261f;--bad-bg:#fbe1de;--info:#2b4c9b;--info-bg:#e2e9fa;--display:"Archivo","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#131217;--card:#1d1c23;--ink:#f1eff5;--muted:#a9a5b4;--line:#34323d;--accent:#ff5c9d;--accent-ink:#1a0710;--good:#7fdba3;--good-bg:#173524;--warn:#f0c463;--warn-bg:#3a2e10;--bad:#ff9a92;--bad-bg:#431a17;--info:#a0b8ff;--info-bg:#1b2545}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#131217;--card:#1d1c23;--ink:#f1eff5;--muted:#a9a5b4;--line:#34323d;--accent:#ff5c9d;--accent-ink:#1a0710;--good:#7fdba3;--good-bg:#173524;--warn:#f0c463;--warn-bg:#3a2e10;--bad:#ff9a92;--bad-bg:#431a17;--info:#a0b8ff;--info-bg:#1b2545}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stripes{height:14px;background:repeating-linear-gradient(115deg,var(--ink) 0 18px,transparent 18px 30px)}
+header .wrap{padding-top:20px;padding-bottom:14px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,7vw,44px);font-weight:900;font-stretch:80%;line-height:1.02;margin-top:8px;text-transform:uppercase}
+.sub{color:var(--muted);margin:8px 0 0;max-width:65ch}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font:700 14px/1 var(--display);padding:10px 12px;border-radius:999px;border:1.5px solid transparent}
+nav a[aria-current="true"]{background:var(--ink);color:var(--paper)}
+nav a:hover{border-color:var(--ink)}
+</style>
+<div class="stripes" aria-hidden="true"></div>
+<header><div class="wrap">
+  <div class="eyebrow">Spotted Zebra · 2027 season</div>
+  <h1>Booking board</h1>
+  <p class="sub">Venues that book small bands, plus festivals, city concert series and other events that want a rock cover band, across Seattle, Tacoma and the Eastside. <span id="verified"></span></p>
+</div></header>
+<div class="wrap"><div class="join" id="join"></div></div>
+<nav aria-label="Sections"><div class="wrap" id="tabs">
+  <a href="#overview">Overview</a><a href="#schedule">Schedule</a><a href="#checklist">Checklist</a><a href="#venues">Venues</a><a href="#events">Festivals &amp; events</a><a href="#calendar">Calendar</a><a href="#activity">Activity</a><a href="#playbook">Playbook</a>
+</div></nav>
+
+<style>
+main{padding:20px 0 60px}
+section[hidden]{display:none}
+h2{font-size:24px;font-weight:800;font-stretch:85%;margin:26px 0 10px}
+h2:first-child{margin-top:0}
+.lede{color:var(--muted);margin:0 0 14px;max-width:65ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:12px}
+.tile b{display:block;font:900 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;border-left:5px solid var(--line)}
+.card.s-open{border-left-color:var(--good)}.card.s-soon{border-left-color:var(--warn)}.card.s-closed{border-left-color:var(--bad)}.card.s-roll{border-left-color:var(--info)}
+.card.f5,.card.f4{border-left-color:var(--accent)}
+summary>*{min-width:0}.card h3,.meta{overflow-wrap:anywhere}.card summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card summary::-webkit-details-marker{display:none}
+.card h3{font-size:18px;font-weight:800;font-stretch:90%;line-height:1.15}
+.meta{font-size:14px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:600 12px/1 var(--body);padding:5px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);line-height:1.3;overflow-wrap:anywhere}
+.pill.good{background:var(--good-bg);color:var(--good);border-color:transparent}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.pill.info{background:var(--info-bg);color:var(--info);border-color:transparent}
+.fit{letter-spacing:2px;color:var(--accent);font-size:13px}
+.more{font-size:13px;color:var(--accent);font-weight:600}
+details[open] .more{display:none}
+.body{padding:0 14px 14px;border-top:1px dashed var(--line)}
+dl{margin:12px 0 0;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){dl{grid-template-columns:1fr 1fr}}
+dt{font:600 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;text-decoration:none;font:700 14px/1 var(--display);padding:10px 14px;border-radius:4px;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.src{font-size:12px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.src a{color:var(--muted)}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:7px 12px;font:600 13px/1 var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.search{width:100%;padding:10px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card)}
+.count{font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.month{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.month b{font:800 15px/1.2 var(--display)}
+.month ul,.plain{margin:0;padding-left:18px}
+.plain li{margin-bottom:6px;max-width:70ch}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:340px;font-variant-numeric:tabular-nums}
+.cal i{font:600 11px/1.6 var(--body);font-style:normal;color:var(--muted);text-align:center}
+.cal span{font-size:13px;text-align:center;padding:5px 0;border-radius:4px;border:1.5px solid transparent}
+.cal .open,.legend .open{background:var(--good-bg);color:var(--good)}.cal .out,.legend .out{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+.cal .tbd,.legend .tbd{background:var(--warn-bg);color:var(--warn)}.cal .prac,.legend .prac{background:var(--info-bg);color:var(--info)}
+.cal .key,.legend .key{border-color:var(--accent);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.legend span{display:flex;align-items:center;gap:6px}.legend b{width:14px;height:14px;border-radius:3px;border:1.5px solid transparent;display:inline-block}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.ck em{font-style:normal;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-bg);padding:2px 6px;border-radius:999px;white-space:nowrap}
+.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.goal{border:2px solid var(--ink);border-radius:6px;padding:12px 14px;margin-bottom:14px;background:var(--card)}.goal p{margin:6px 0 0;font:700 17px/1.35 var(--display);max-width:60ch}
+.pill.pri1{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.sub3{font-size:16px;font-weight:800;margin:18px 0 6px}
+.tpl{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.5 var(--body);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin:0;max-width:75ch}
+button.btn{border:1.5px solid var(--ink);cursor:pointer}
+.join{border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin:0 0 12px;background:var(--card);font-size:15px}
+.joinrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.joinrow .search{flex:1 1 130px;width:auto}
+.band{margin-top:12px;padding:12px;border:1.5px solid var(--ink);border-radius:6px;display:flex;flex-direction:column;gap:6px}
+.bnote{margin:6px 0 0;font-size:14px;border-top:1px dashed var(--line);padding-top:6px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:10px 12px;margin-top:18px;max-width:75ch}
+</style>
+<main><div class="wrap">
+  <section id="overview"></section>
+  <section id="schedule" hidden></section>
+  <section id="checklist" hidden></section>
+  <section id="venues" hidden></section>
+  <section id="events" hidden></section>
+  <section id="calendar" hidden></section>
+  <section id="activity" hidden></section>
+  <section id="playbook" hidden></section>
+  <p class="note" id="foot">Loading the research…</p>
+</div></main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isUrl=u=>/^https?:\/\//i.test(String(u||'').trim());
+const blank=v=>v==null||v===''||/^(not published|not found|unknown|n\/a|none)\.?$/i.test(String(v).trim());
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<)]+[^\s<).,;])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/([\w.+-]+@[\w-]+\.[\w.-]+\w)/g,'<a href="mailto:$1">$1</a>');
+const dd=(k,v)=>blank(v)?'':`<div><dt>${esc(k)}</dt><dd>${linkify(v)}</dd></div>`;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const srcs=a=>(a&&a.length)?`<div class="src">Sources: ${a.filter(isUrl).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(' · ')}</div>`:'';
+const statusCls=s=>/open now/i.test(s)?['good','s-open']:/not yet/i.test(s)?['warn','s-soon']:/closed/i.test(s)?['bad','s-closed']:/rolling/i.test(s)?['info','s-roll']:['',''];
+const fitCls=f=>/^strong/i.test(f)?'good':/^poor/i.test(f)?'bad':'warn';
+const store={get(k){try{return JSON.parse(localStorage.getItem('szb.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('szb.'+k,JSON.stringify(v))}catch(e){}}};
+let D=null;const F={vRegion:'All',vPri:'Active',vCover:false,vQ:'',eGroup:'All',ePri:'Active',eStatus:'All',eFit:false,eQ:''};
+let localRm=store.get('removed')||{},sharedRm={},rmMsg='';
+const rmAll=()=>Object.assign({},localRm,sharedRm);
+const V=()=>{const r=rmAll();return D.venues.filter(v=>!r[v.id])};
+const EV=()=>{const r=rmAll();return D.events.filter(e=>!r[e.id])};
+const priPill=p=>!p?'':`<span class="pill ${p==='1'||p==='Rebook first'?'pri1':/off|no-go|skip/i.test(p)?'bad':p==='Hold'?'warn':'info'}">${/^[12]$/.test(p)?'Priority '+p:esc(p)}</span>`;
+const planDl=x=>`${dd('Band plan: when',x.plan_timing)}${dd('Band plan: why it fits',x.plan_why)}${dd('Band plan: how to book',x.plan_how)}${dd('Band plan: notes',x.plan_notes)}`;
+const rmBtn=x=>`<button class="btn ghost" type="button" data-rm="${esc(x.id)}">Remove from the board</button>`;
+const priOk=(sel,p)=>sel==='All'?true:sel==='Active'?!/off list|no-go|skipping/i.test(p||''):sel==='Priority 1'?(p==='1'||p==='Rebook first'):sel==='Priority 2'?p==='2':(p||'')===sel;
+function removedBlock(kind){const r=rmAll(),ids=Object.keys(r).filter(k=>r[k].kind===kind);if(!ids.length&&!rmMsg)return'';
+  return `<h2>Removed from the board</h2>${rmMsg?`<p class="meta" role="status">${esc(rmMsg)}</p>`:''}<div class="list">${ids.map(k=>`<div class="card"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(r[k].name)}${sharedRm[k]?` <span class="meta">(by ${esc(sharedRm[k].author||'')})</span>`:' <span class="meta">(this device only)</span>'}</span><button class="chip" type="button" data-restore="${esc(k)}">Restore</button></div></div>`).join('')}</div>`}
+
+function venueCard(v){
+  const f=Number(v.fit_score)||0;const cb=v.cover_band_friendly||'Unknown';
+  const cbc=/^yes/i.test(cb)?'good':/^no/i.test(cb)?'bad':/^some/i.test(cb)?'warn':'';
+  return `<details class="card f${f}" data-id="${esc(v.id)}"><summary>
+    <h3>${esc(v.name)}</h3>
+    <div class="meta">${esc([v.neighborhood,v.city].filter(x=>!blank(x)&&x!==v.city||x===v.city).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}${blank(v.capacity)?'':' · cap. '+esc(String(v.capacity).replace(/^not published\s*\(?(est[^)]*)\)?.*$/i,'$1'))}</div>
+    <div class="pills">${stPill(v.id)}${priPill(v.priority)}${f?`<span class="pill fit" title="Fit for a small rock cover band">${'●'.repeat(f)}${'○'.repeat(Math.max(0,5-f))}</span>`:''}${blank(v.cover_band_friendly)&&!f?'':`<span class="pill ${cbc}">Covers: ${esc(cb)}</span>`}${(blank(v.rating)||/^not found/i.test(v.rating))?'':`<span class="pill">★ ${esc(v.rating)}</span>`}</div>
+    ${f?`<div class="meta"><b>Cover:</b> ${esc(blank(v.cover_charge)?'Not published':v.cover_charge)}</div>`:`<div class="meta">${esc(v.plan_why||'')}</div>`}
+    <span class="more">Requirements, clientele, booking ▾</span></summary>
+    <div class="body">${bandBlock(v)}<dl>
+    ${planDl(v)}${dd('Best for',v.best_for)}${dd('Clientele',v.clientele)}${dd('Music preferred',v.music_preferred)}${dd('Requirements',v.requirements)}${dd('Pay',v.pay_model)}${dd('Reputation',v.reputation_notes)}${dd('How to book',v.booking_instructions)}${dd('Booking contact',v.booking_contact)}${dd('Address',v.address)}${dd('Confidence in this entry',v.confidence)}
+    </dl><div class="btns">${isUrl(v.website)?`<a class="btn ghost" href="${esc(v.website)}" target="_blank" rel="noopener">Venue site</a>`:''}${rmBtn(v)}</div>${srcs(v.source_urls)}</div></details>`;
+}
+function eventCard(e){
+  const [pc,cc]=statusCls(e.application_status||'');
+  return `<details class="card ${cc}" data-id="${esc(e.id)}"><summary>
+    <h3>${esc(e.name)}</h3>
+    <div class="meta">${esc([e.city,e.type||e.category].filter(x=>!blank(x)).join(' · '))}</div>
+    <div class="pills">${stPill(e.id)}${priPill(e.priority)}<span class="pill ${pc}">${esc(e.application_status||'Unknown')}</span>${blank(e.rock_cover_fit)?'':`<span class="pill ${fitCls(e.fit_level)}">Rock fit: ${esc(e.fit_level)}</span>`}</div>
+    <div class="meta"><b>When:</b> ${esc(blank(e.dates_2027)?'TBA':e.dates_2027)}<br><b>Deadline:</b> ${esc(blank(e.application_deadline)?'Not published':e.application_deadline)}</div>
+    <span class="more">How to apply ▾</span></summary>
+    <div class="body">${bandBlock(e)}<dl>
+    ${planDl(e)}${dd('How to apply',e.application_instructions)}${dd('Contact',e.contact)}${dd('Pay',e.pay)}${dd('Why it fits (or not)',e.rock_cover_fit)}${dd('Music booked',e.music_fit)}${dd('Requirements',e.requirements)}${dd('Application fee',e.application_fee)}${dd('Crowd / stage',e.attendance)}${dd('Organizer',e.organizer)}${dd('Notes',e.notes)}${dd('Confidence in this entry',e.confidence)}
+    </dl><div class="btns">${isUrl(e.application_link)?`<a class="btn" href="${esc(e.application_link)}" target="_blank" rel="noopener">Application page</a>`:''}${isUrl(e.website)&&e.website!==e.application_link?`<a class="btn ghost" href="${esc(e.website)}" target="_blank" rel="noopener">Event site</a>`:''}${rmBtn(e)}</div>${srcs(e.source_urls)}</div></details>`;
+}
+const chips=(key,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip" data-k="${key}" data-v="${esc(o)}" aria-pressed="${F[key]===o}">${esc(o)}</button>`).join('')}</div>`;
+const toggle=(key,label)=>`<button class="chip" data-t="${key}" aria-pressed="${!!F[key]}">${esc(label)}</button>`;
+
+function renderOverview(){
+  const ev=EV(),open=ev.filter(e=>/open now/i.test(e.application_status)&&!/^poor/i.test(e.fit_level));
+  const soon=ev.filter(e=>/not yet/i.test(e.application_status)&&/^strong/i.test(e.fit_level));
+  const roll=ev.filter(e=>/rolling/i.test(e.application_status)&&/^strong/i.test(e.fit_level));
+  const top=V().filter(v=>v.priority==='1'||v.priority==='Rebook first');
+  $('#overview').innerHTML=`
+  <div class="goal"><div class="eyebrow">Band goal for 2027</div><p>${esc(D.plan.goal)}</p></div>
+  <div class="tiles"><div class="tile"><b>${V().length}</b><span>venues on the board</span></div><div class="tile"><b>${ev.length}</b><span>festivals, series &amp; events</span></div><div class="tile"><b>${open.length}</b><span>applications open now</span></div><div class="tile"><b>${ev.filter(e=>/not yet/i.test(e.application_status)).length}</b><span>opening later</span></div></div>
+  ${standing()}<h2>Apply now</h2><p class="lede">Applications that were open when checked on ${esc(D.generated)}, soonest listed deadline first.</p>
+  <div class="list">${open.map(eventCard).join('')||'<p class="meta">None confirmed open.</p>'}</div>
+  <h2>Email any time</h2><p class="lede">Strong fits with rolling booking or a person to contact.</p>
+  <div class="list">${roll.map(eventCard).join('')||'<p class="meta">None.</p>'}</div>
+  <h2>Opening soon, strong fit</h2><p class="lede">Not posted for 2027 yet. The deadline shown is last cycle's, as a guide for when to look.</p>
+  <div class="list">${soon.map(eventCard).join('')||'<p class="meta">None.</p>'}</div>
+  <h2>Rebook first and Priority 1 venues</h2><p class="lede">From the band's gig plan: rooms that book cover or mixed bills, have a clear way to reach the booker, and suit a modest local draw.</p>
+  <div class="list">${top.map(venueCard).join('')||'<p class="meta">See the Venues tab.</p>'}</div>`;
+}
+function renderChecklist(){
+  const done=ME?ST.checks:(store.get('checks')||{});const all=D.checklist.flatMap(g=>g.items),n=all.filter(i=>done[i.id]).length;
+  $('#checklist').innerHTML=`<h2>Booking checklist</h2><p class="lede">The plan as tasks, in the order to do them. ${ME?'Ticks save for the whole band.':'Join the board at the top of the page so your ticks save for the whole band. Until then they stay on this device.'}</p>
+  <div class="count" style="margin-bottom:12px"><b>${n} of ${all.length}</b> done</div>
+  <div class="list">${D.checklist.map(g=>`<div class="card"><div style="padding:12px 14px"><div class="eyebrow">${esc(g.when)}</div><h3 style="margin:4px 0 8px">${esc(g.group)}</h3>
+   ${g.items.map(i=>`<label class="ck"><input type="checkbox" id="ck-${esc(i.id)}" data-ck="${esc(i.id)}" ${done[i.id]?'checked':''}><span>${esc(i.text)}${i.due?` <em>${esc(i.due)}</em>`:''}${ME&&done[i.id]?` <span class="meta">${esc(done[i.id].author)}</span>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>`;
+}
+function monthGrid(m){
+  const first=new Date(Date.UTC(2027,m,1)),n=new Date(Date.UTC(2027,m+1,0)).getUTCDate();let h='';const notes=[];
+  for(let i=0;i<first.getUTCDay();i++)h+='<span></span>';
+  for(let d=1;d<=n;d++){const iso=`2027-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,wd=(first.getUTCDay()+d-1)%7,o=OUT(iso),k=D.key_days[iso];
+    let c=o?(o.every(x=>/TBD/.test(x))?'tbd':'out'):wd===3?'prac':(wd>=4?'open':'');
+    if(k)notes.push(d+': '+k.join(', '));
+    h+=`<span class="${c}${k?' key':''}">${d}</span>`}
+  return `<div class="cal" role="img" aria-label="Calendar for the month"><i>S</i><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i>${h}</div>${notes.length?`<div class="meta"><b>Key dates:</b> ${esc(notes.join(' · '))}</div>`:''}`;
+}
+function renderSchedule(){
+  const kc=k=>/friends/i.test(k)?'info':/built|community/i.test(k)?'good':'';
+  $('#schedule').innerHTML=`<h2>2027 plan by month</h2><p class="lede">How many shows and what kind each month, with the Thursday, Friday and Saturday dates when the whole band is free. Practice is Wednesdays. Nothing here is booked yet.</p>
+  ${boBlock()}<div class="legend" style="margin-top:12px"><span><b class="open"></b>Open show night</span><span><b class="out"></b>Someone out</span><span><b class="tbd"></b>Out, to be confirmed</span><span><b class="prac"></b>Wednesday practice</span><span><b class="key"></b>Key date</span></div>
+  <div class="list">${D.schedule.map((r,mi)=>`<div class="card ${r.shows==='0'?'':/friends/i.test(r.kind)?'s-roll':'s-open'}"><div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3>${esc(r.month)}</h3><b style="font:900 20px/1 var(--display);white-space:nowrap">${esc(r.shows)} ${r.shows==='1'?'show':'shows'}</b></div>
+   <div class="pills"><span class="pill ${kc(r.kind)}">${esc(r.kind)}</span></div>
+   <div>${esc(r.focus)}</div>${monthGrid(mi)}
+   <div class="meta"><b>Open Thu/Fri/Sat:</b> ${esc(openTxt(mi))}</div>${outTxt(mi)?`<div class="meta"><b>Out:</b> ${esc(outTxt(mi))}</div>`:''}</div></div>`).join('')}</div>
+  <h2>How the plan works</h2><ul class="plain">${D.schedule_rules.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+function renderVenues(){
+  const q=F.vQ.toLowerCase();
+  const rows=V().filter(v=>(F.vRegion==='All'||v.region===F.vRegion)&&priOk(F.vPri,v.priority)&&(!F.vCover||/^(yes|some)/i.test(v.cover_band_friendly||''))&&(!q||JSON.stringify(v).toLowerCase().includes(q)));
+  $('#venues').innerHTML=`<h2>Venues</h2><p class="lede">Sorted by the band's priority, then by fit. Tap a venue for the band's notes, requirements and how to book, or to remove it from the board. Off-list venues are hidden unless you pick Off list or All.</p>
+  <div class="filters">${chips('vPri',['Active','Priority 1','Priority 2','Hold','Off list','All'])}${chips('vRegion',['All',...D.regions])}<div class="chips">${toggle('vCover','Books cover bands')}</div>
+  <input class="search" id="vq" type="search" placeholder="Search venues, neighborhoods, genres" value="${esc(F.vQ)}" aria-label="Search venues"><div class="count">${rows.length} of ${V().length} venues</div></div>
+  <div class="list">${rows.map(venueCard).join('')}</div>${removedBlock('venue')}
+  <h2>Closed or not worth a pitch</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Area</th><th>Why</th></tr></thead><tbody>${(D.dropped||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.city)}</td><td>${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderEvents(){
+  const q=F.eQ.toLowerCase();
+  const rows=EV().filter(e=>(F.eGroup==='All'||e.group===F.eGroup)&&priOk(F.ePri,e.priority)&&(F.eStatus==='All'||(e.application_status||'').toLowerCase().startsWith(F.eStatus.toLowerCase().slice(0,6)))&&(!F.eFit||/^strong/i.test(e.fit_level))&&(!q||JSON.stringify(e).toLowerCase().includes(q)));
+  $('#events').innerHTML=`<h2>Festivals &amp; events</h2><p class="lede">Status is as of ${esc(D.generated)}. Where 2027 isn't posted, the deadline is marked with the cycle it comes from.</p>
+  <div class="filters">${chips('ePri',['Active','Priority 1','Priority 2','Skipping','All'])}${chips('eGroup',['All',...D.groups])}${chips('eStatus',['All','Open now','Not yet open','Rolling','Closed','Unknown'])}<div class="chips">${toggle('eFit','Strong rock fit only')}</div>
+  <input class="search" id="eq" type="search" placeholder="Search events, cities, organizers" value="${esc(F.eQ)}" aria-label="Search events"><div class="count">${rows.length} of ${EV().length} events</div></div>
+  <div class="list">${rows.map(eventCard).join('')}</div>${removedBlock('event')}`;
+}
+function renderCalendar(){
+  const P=D.planning||{};const dated=EV().filter(e=>e.deadline_iso&&e.priority!=='Skipping').sort((a,b)=>a.deadline_iso.localeCompare(b.deadline_iso));
+  $('#calendar').innerHTML=`<h2>Application calendar</h2><p class="lede">What to work on each month so nothing closes before the band applies.</p>
+  ${(P.application_calendar||[]).map(m=>`<div class="month"><b>${esc(m.month)}</b><div>${linkify(m.what_to_do)}</div></div>`).join('')}
+  <h2>Deadlines with a date</h2><p class="lede">Confirmed deadlines, plus last cycle's dates moved to the same day this season as a guide. The last column shows what the organizer actually published.</p>
+  <div class="tablewrap"><table><thead><tr><th>Date, or expected</th><th>Event</th><th>Status</th><th>Deadline as published</th></tr></thead><tbody>${dated.map(e=>`<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(e.deadline_iso)}</td><td>${isUrl(e.application_link)?`<a href="${esc(e.application_link)}" target="_blank" rel="noopener">${esc(e.name)}</a>`:esc(e.name)}<br><span class="meta">${esc(e.city||'')}</span></td><td>${esc(e.application_status)}</td><td>${esc(e.application_deadline)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderPlaybook(){
+  const P=D.planning||{};const ul=a=>`<ul class="plain">${(a||[]).map(t=>`<li>${linkify(t)}</li>`).join('')}</ul>`;
+  const G=D.plan||{};
+  $('#playbook').innerHTML=`<h2>The band's gig plan</h2><div class="goal"><div class="eyebrow">Goal</div><p>${esc(G.goal||'')}</p></div>
+  <h3 class="sub3">What we need</h3>${ul(G.needs)}<h3 class="sub3">The plan at a glance</h3>${ul(G.glance)}
+  <h3 class="sub3">How we approach festivals</h3>${ul(G.festivals)}<h3 class="sub3">Booking kit checklist</h3>${ul(G.kit)}
+  <h3 class="sub3">Pitch email template</h3><pre class="tpl">${esc(G.template||'')}</pre>
+  <h3 class="sub3">How we track it</h3>${ul(G.tracking)}<h3 class="sub3">Other leads and fixes</h3>${ul(G.other)}
+  <h2>Pay benchmarks</h2>
+  <div class="tablewrap"><table><thead><tr><th>Gig type</th><th>Typical pay</th><th>Basis</th></tr></thead><tbody>${(P.pay_benchmarks||[]).map(r=>`<tr><td>${esc(r.gig_type)}</td><td>${esc(r.typical_pay)}</td><td>${linkify(r.source_or_basis)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Season strategy</h2>${ul(D.strategy)}
+  <h2>Market tips</h2>${ul(P.tips)}
+  <h2>Press kit checklist</h2>${ul(P.epk_checklist)}
+  <h2>Paperwork and admin</h2>
+  <div class="tablewrap"><table><thead><tr><th>Topic</th><th>Detail</th></tr></thead><tbody>${(P.requirements_and_admin||[]).map(r=>`<tr><td>${esc(r.topic)}</td><td>${linkify(r.detail)}${isUrl(r.source)?` <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Booking channels</h2>
+  <div class="tablewrap"><table><thead><tr><th>Channel</th><th>What it is</th><th>Worth it?</th></tr></thead><tbody>${(P.booking_channels||[]).map(r=>`<tr><td>${isUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}</td><td>${esc(r.what_it_is)}</td><td>${esc(r.worth_it_for_cover_band)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const R={overview:renderOverview,checklist:renderChecklist,schedule:renderSchedule,venues:renderVenues,events:renderEvents,calendar:renderCalendar,activity:renderActivity,playbook:renderPlaybook};
+function show(){
+  let id=(location.hash||'').slice(1);if(!R[id])id='overview';
+  for(const k in R){$('#'+k).hidden=k!==id}
+  document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));
+  if(D){const op=[...document.querySelectorAll('details[open][data-id]')].map(x=>x.dataset.id);R[id]();op.forEach(i=>{const el=document.querySelector('details[data-id="'+i+'"]');if(el)el.open=true})}
+}
+function findItem(id){return D.venues.find(v=>v.id===id)||D.events.find(v=>v.id===id)}
+const SB={url:'https://kdsnxfvuvgmazvkbwxif.supabase.co',key:'sb_publishable_-svECFZc-sBWX2nn87vTUQ_3wZr9VSO'};
+const STATUSES=['Not sent','Sent','Replied','Offered','Confirmed','Passed'];
+let ME=store.get('me')||null,UPD=[],ST={status:{},notes:{},checks:{},blackout:{}},joinMsg='',lastSync=0;
+async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error(/bad passcode/.test(t)?'passcode':'http '+r.status)}return r.json()}
+function derive(){const st={status:{},notes:{},checks:{},blackout:{}},rm={};
+  UPD.forEach(u=>{const who={author:String(u.author),at:u.created_at};
+    if(u.kind==='status'){if(u.value)st.status[u.item_id]=Object.assign({value:String(u.value)},who);else delete st.status[u.item_id]}
+    else if(u.kind==='note'){(st.notes[u.item_id]=st.notes[u.item_id]||[]).push(Object.assign({value:String(u.value)},who))}
+    else if(u.kind==='removed'){if(u.value==='1'){const it=D&&findItem(u.item_id);rm[u.item_id]={item:u.item_id,name:it?it.name:u.item_id,kind:u.item_id[0]==='e'?'event':'venue',author:who.author}}else delete rm[u.item_id]}
+    else if(u.kind==='check'){if(u.value==='1')st.checks[u.item_id]=who;else delete st.checks[u.item_id]}
+    else if(u.kind==='blackout'&&/^2027-\d\d-\d\d$/.test(u.item_id)){const d=st.blackout[u.item_id]=st.blackout[u.item_id]||{};if(u.value==='1')d[who.author]=1;else delete d[who.author]}});
+  ST=st;sharedRm=rm}
+const OUT=iso=>{const base=(D.out_days[iso]||[]).slice(),extra=Object.keys(ST.blackout[iso]||{});extra.forEach(n=>{if(!base.some(b=>b.replace(' (TBD)','')===n))base.push(n)});return base.length?base:null};
+async function sync(force){if(!ME||!D)return;try{const rows=await rpc('get_updates',{p_passcode:ME.pass});lastSync=Date.now();
+    const changed=rows.length!==UPD.filter(u=>u.id).length||UPD.some(u=>!u.id);const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.closest('main');
+    if(changed||force){UPD=rows;derive();if(!typing||force)show()}}
+  catch(e){if(e.message==='passcode'){ME=null;store.set('me',null);joinMsg='That passcode was not accepted. Enter it again.';joinUi();show()}}}
+async function post(item,kind,value){if(!ME)return false;const u={author:ME.name,item_id:item,kind:kind,value:value,created_at:new Date().toISOString()};UPD.push(u);derive();show();
+  try{u.id=await rpc('add_update',{p_passcode:ME.pass,p_author:ME.name,p_item_id:item,p_kind:kind,p_value:value});return true}
+  catch(e){UPD=UPD.filter(x=>x!==u);derive();rmMsg='';joinMsg='That change could not be saved. Check your connection and try again.';joinUi();show();return false}}
+async function removeItem(id){const it=findItem(id);if(!it)return;rmMsg='';
+  if(ME){await post(id,'removed','1');return}
+  localRm[id]={item:id,name:it.name,kind:id[0]==='v'?'venue':'event'};store.set('removed',localRm);rmMsg='Removed on this device only. Join the board at the top of the page to remove it for the whole band.';show()}
+async function restoreItem(id){rmMsg='';if(localRm[id]){delete localRm[id];store.set('removed',localRm)}
+  if(sharedRm[id]){if(!ME){rmMsg='Join the board at the top of the page to restore this.';show();return}await post(id,'removed','0');return}show()}
+const when=t=>{try{return new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return''}};
+const stCls=v=>v==='Confirmed'?'good':v==='Offered'||v==='Replied'?'info':v==='Passed'?'bad':v==='Sent'?'warn':'';
+const stPill=id=>{const x=ST.status[id];return x?`<span class="pill ${stCls(x.value)}">${esc(x.value)}</span>`:''};
+function bandBlock(x){const st=ST.status[x.id],notes=ST.notes[x.id]||[];
+  if(!ME)return `<div class="band"><div class="eyebrow">Band updates</div><p class="meta">Join the board at the top of the page to set a status or add a note.</p></div>`;
+  return `<div class="band"><div class="eyebrow">Band updates</div>
+   <label class="meta" for="st-${esc(x.id)}">Status${st?` (set by ${esc(st.author)}, ${esc(when(st.at))})`:''}</label>
+   <select class="search" id="st-${esc(x.id)}" data-st="${esc(x.id)}"><option value="">No status</option>${STATUSES.map(o=>`<option${st&&st.value===o?' selected':''}>${o}</option>`).join('')}</select>
+   ${notes.map(n=>`<p class="bnote"><b>${esc(n.author)}</b> <span class="meta">${esc(when(n.at))}</span><br>${linkify(n.value)}</p>`).join('')}
+   <div style="display:flex;gap:8px;margin-top:8px"><input class="search" id="nt-${esc(x.id)}" type="text" maxlength="500" placeholder="Add a note for the band" aria-label="Add a note"><button class="chip" type="button" data-note="${esc(x.id)}">Add</button></div></div>`}
+function joinUi(){const el=$('#join');if(!el)return;
+  el.innerHTML=ME?`<span>Updating as <b>${esc(ME.name)}</b>. Changes save for the whole band.</span> <button class="chip" type="button" id="leave">Leave</button>${joinMsg?`<div class="meta" role="status">${esc(joinMsg)}</div>`:''}`
+   :`<b>Join the board</b> to update statuses, notes, the checklist and your dates.<div class="joinrow"><select class="search" id="j-name" aria-label="Your name"><option>Spencer</option><option>Vicki</option><option>Brian</option><option>Brent</option></select><input class="search" id="j-pass" type="password" autocomplete="off" placeholder="Band passcode" aria-label="Band passcode"><button class="chip" type="button" id="j-go">Join</button></div>${joinMsg?`<div class="meta" role="status">${esc(joinMsg)}</div>`:''}`}
+async function join(){const name=$('#j-name').value,pass=($('#j-pass').value||'').trim();if(!pass)return;joinMsg='Checking…';const btn=$('#j-go');if(btn)btn.disabled=true;
+  try{const rows=await rpc('get_updates',{p_passcode:pass});ME={name:name,pass:pass};store.set('me',ME);UPD=rows;joinMsg='';derive();joinUi();show()}
+  catch(e){joinMsg=e.message==='passcode'?'That passcode was not accepted.':'Could not reach the shared board. If it has been unused for a week it may need to be woken up.';joinUi()}}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='j-go'){join();return}
+  if(t.id==='leave'){ME=null;store.set('me',null);UPD=[];derive();joinMsg='';joinUi();show();return}
+  const nb=t.closest('[data-note]');if(nb){const inp=$('#nt-'+CSS.escape(nb.dataset.note)),v=(inp&&inp.value||'').trim();if(v)post(nb.dataset.note,'note',v);return}
+  if(t.id==='bo-add'){const v=$('#bo-date').value;if(/^2027-\d\d-\d\d$/.test(v))post(v,'blackout','1');return}
+  const bc=t.closest('[data-boclear]');if(bc){post(bc.dataset.boclear,'blackout','0');return}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.st;if(k)post(k,'status',e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.indexOf('nt-')===0){const b=e.target.parentElement.querySelector('[data-note]');if(b)b.click()}if(e.key==='Enter'&&e.target.id==='j-pass')join()});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},45000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>10000)sync()});
+function renderActivity(){const name=id=>{const it=findItem(id);return it?it.name:id};
+  const line=u=>u.kind==='status'?`set <b>${esc(name(u.item_id))}</b> to ${u.value?esc(u.value):'no status'}`:u.kind==='note'?`noted on <b>${esc(name(u.item_id))}</b>: ${esc(u.value)}`:u.kind==='removed'?`${u.value==='1'?'removed':'restored'} <b>${esc(name(u.item_id))}</b>`:u.kind==='check'?`${u.value==='1'?'ticked':'unticked'} a checklist item: ${esc(((D.checklist.flatMap(g=>g.items).find(i=>i.id===u.item_id))||{text:u.item_id}).text)}`:`${u.value==='1'?'is out on':'is free again on'} <b>${esc(u.item_id)}</b>`;
+  $('#activity').innerHTML=`<h2>Activity</h2><p class="lede">Every change the band has made, newest first.</p>${!ME?'<p class="meta">Join the board at the top of the page to see activity.</p>':UPD.length?`<div class="list">${UPD.slice().reverse().slice(0,150).map(u=>`<div class="card"><div style="padding:10px 14px"><b>${esc(u.author)}</b> ${line(u)}<div class="meta">${esc(when(u.created_at))}</div></div></div>`).join('')}</div>`:'<p class="meta">No changes yet.</p>'}`}
+function standing(){const ids=Object.keys(ST.status);if(!ME||!ids.length)return'';const cnt={};ids.forEach(i=>{cnt[ST.status[i].value]=(cnt[ST.status[i].value]||0)+1});
+  return `<h2>Where things stand</h2><div class="pills" style="margin-bottom:10px">${STATUSES.filter(s=>cnt[s]).map(s=>`<span class="pill ${stCls(s)}">${cnt[s]} ${esc(s)}</span>`).join('')}</div><div class="list">${ids.map(i=>{const it=findItem(i);return it&&!rmAll()[i]?(i[0]==='v'?venueCard(it):eventCard(it)):''}).join('')}</div>`}
+function boBlock(){if(!ME)return'<p class="meta">Join the board at the top of the page to add dates you are out.</p>';
+  const mine=Object.keys(ST.blackout).filter(d=>ST.blackout[d][ME.name]).sort();
+  return `<div class="card"><div style="padding:12px 14px"><div class="eyebrow">Dates ${esc(ME.name)} is out</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input class="search" style="max-width:200px" type="date" id="bo-date" min="2027-01-01" max="2027-12-31" value="2027-01-01" aria-label="Date you are out"><button class="chip" type="button" id="bo-add">Add date</button></div>
+   <div class="pills" style="margin-top:10px">${mine.map(d=>`<button class="chip" type="button" data-boclear="${d}" title="Remove this date">${d.slice(5)} ✕</button>`).join('')||'<span class="meta">None added here yet.</span>'}</div></div></div>`}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function monthDays(m,f){const n=new Date(Date.UTC(2027,m+1,0)).getUTCDate(),res=[];for(let d=1;d<=n;d++){const wd=new Date(Date.UTC(2027,m,d)).getUTCDay();if(wd>=4){const iso=`2027-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const o=OUT(iso);const r=f(d,wd,o);if(r)res.push(r)}}return res}
+const openTxt=m=>monthDays(m,(d,wd,o)=>o?null:String(d)).join(', ')||'None';
+const outTxt=m=>monthDays(m,(d,wd,o)=>o?`${DOW[wd]} ${d}: ${o.join(', ')}`:null).join('; ');
+document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){removeItem(rm.dataset.rm);return}
+  const rs=e.target.closest('[data-restore]');if(rs){restoreItem(rs.dataset.restore);return}
+  const c=e.target.closest('.chip');if(!c)return;
+  if(c.dataset.k){F[c.dataset.k]=c.dataset.v}else if(c.dataset.t){F[c.dataset.t]=!F[c.dataset.t]}
+  store.set('filters',F);show();
+});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(!k)return;if(ME){post(k,'check',e.target.checked?'1':'0');return}const d=store.get('checks')||{};d[k]=e.target.checked;store.set('checks',d);renderChecklist()});
+document.addEventListener('input',e=>{
+  if(e.target.id==='vq'||e.target.id==='eq'){
+    const k=e.target.id==='vq'?'vQ':'eQ';F[k]=e.target.value;const pos=e.target.selectionStart;show();
+    const n=$('#'+e.target.id);n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}
+  }
+});
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+fetch('data.json').then(r=>r.json()).then(d=>{
+  D=d;const s=store.get('filters');if(s){for(const k in F){if(k in s&&!/Q$/.test(k))F[k]=s[k]}}
+  if(!['All',...D.regions].includes(F.vRegion))F.vRegion='All';if(!['Active','Priority 1','Priority 2','Hold','Off list','All'].includes(F.vPri))F.vPri='Active';if(!['Active','Priority 1','Priority 2','Skipping','All'].includes(F.ePri))F.ePri='Active';if(!['All',...D.groups].includes(F.eGroup))F.eGroup='All';
+  joinUi();if(ME)sync(true);$('#verified').textContent='Checked '+D.generated+'.';
+  $('#foot').textContent='Application status, deadlines and contacts were read from each organizer\'s page on '+D.generated+'. Entries and notes labeled Band plan come from the band\'s own 2027 gig plan and were not re-checked. Items marked as estimates or as a previous cycle are guides, so confirm on the linked page before you apply. Ratings are as shown in search listings on that date.';
+  show();
+}).catch(()=>{$('#foot').textContent='The research data could not be loaded. Reload the page to try again.'});
+show();
+</script>
+</body>
+</html>
