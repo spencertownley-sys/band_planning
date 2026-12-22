@@ -45,7 +45,7 @@ nav a:hover{border-color:var(--ink)}
 </div></header>
 <div class="wrap"><div class="join" id="join"></div></div>
 <nav aria-label="Sections"><div class="wrap" id="tabs">
-  <a href="#overview">Overview</a><a href="#schedule">Schedule</a><a href="#checklist">Checklist</a><a href="#venues">Venues</a><a href="#events">Festivals &amp; events</a><a href="#calendar">Calendar</a><a href="#activity">Activity</a><a href="#playbook">Email template</a>
+  <a href="#overview">Overview</a><a href="#schedule">Schedule</a><a href="#checklist">Checklist</a><a href="#research">Research</a><a href="#venues">Venues</a><a href="#events">Festivals &amp; events</a><a href="#calendar">Calendar</a><a href="#songs">Song list</a><a href="#sets">Sets</a><a href="#activity">Activity</a><a href="#playbook">Email template</a>
 </div></nav>
 
 <style>
@@ -123,13 +123,73 @@ button.btn{border:1.5px solid var(--ink);cursor:pointer}
 .tplrich{white-space:normal}.tplrich p{margin:0 0 10px}.tplrich ul{margin:0 0 10px;padding-left:20px}.tplrich p:last-child{margin-bottom:0}
 .note{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:10px 12px;margin-top:18px;max-width:75ch}
 </style>
+<style>
+/* Song list and Sets tabs: same ink-on-paper board, switch rows like a taped-down setlist. */
+.sb-stats{display:flex;gap:22px;font:600 13px/1.2 var(--body);color:var(--muted);margin:0 0 12px}
+.sb-stats b{display:block;font:900 24px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.sb-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.sb-in{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:9px 11px;min-width:0}
+.sb-tools .sb-in{flex:1 1 200px}
+.sb-chips{display:flex;gap:4px}
+.sb-chip{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:7px 12px;font:600 13px/1 var(--body);cursor:pointer}
+.sb-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sb-btn{font:700 14px/1 var(--display);padding:10px 14px;border-radius:4px;background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--ink);cursor:pointer}
+.sb-btn.ghost{background:transparent;color:var(--ink)}
+.sb-form{margin:10px 0 6px;padding:14px;background:var(--card);border:1.5px solid var(--ink);border-radius:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.sb-form[hidden]{display:none}
+.sb-form label{display:flex;flex-direction:column;gap:3px;flex:1 1 180px;min-width:0;font:600 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sb-form label.wide{flex:2 1 260px}
+.sb-form .sb-in{font-size:15px;letter-spacing:0;text-transform:none;font-weight:400}
+.sb-msg{min-height:1.2em;font-size:13px;color:var(--bad);margin:4px 0 0}
+.sb-msg.ok{color:var(--muted)}
+.sb-era{margin-top:20px}
+.sb-era h3{font:800 20px/1 var(--display);font-stretch:85%;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 2px}
+.sb-era h3 small{font:400 12px/1 var(--body);color:var(--muted);text-transform:none;letter-spacing:0}
+.sb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sb-t{min-width:0}
+.sb-t b{font-weight:600;overflow-wrap:anywhere}
+.sb-t span{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.sb-row.off .sb-t b{color:var(--muted);font-weight:400;text-decoration:line-through}
+.sb-sw{width:46px;height:26px;border:2px solid var(--ink);background:var(--card);border-radius:3px;position:relative;cursor:pointer;padding:0}
+.sb-sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--muted);transition:transform .12s,background .12s}
+.sb-sw[aria-checked="true"]{background:var(--accent)}
+.sb-sw[aria-checked="true"]::after{transform:translateX(20px);background:var(--accent-ink)}
+.sb-len{width:62px;font:400 13px/1 ui-monospace,Menlo,Consolas,monospace;text-align:right;padding:6px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:3px}
+.sb-len:hover,.sb-len:focus{border-color:var(--line);background:var(--card);color:var(--ink)}
+.sb-x{font:inherit;width:30px;height:30px;line-height:1;background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:18px}
+.sb-x:hover{color:var(--bad)}
+.sb-empty{padding:30px 0;color:var(--muted);text-align:center}
+.month>div{min-width:0;overflow-wrap:anywhere}
+.sb-sets{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sb-card{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:14px 14px 10px}
+.sb-card h3{font:900 24px/1 var(--display);font-stretch:85%;text-transform:uppercase;margin:0}
+.sb-card>p{margin:4px 0 10px;color:var(--muted);font-size:14px}
+.sb-meter{display:flex;align-items:center;gap:10px;font:400 13px/1 ui-monospace,Menlo,Consolas,monospace;margin-bottom:6px}
+.sb-bar{flex:1;height:8px;background:var(--line);position:relative}
+.sb-bar i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.sb-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.sb-srow{display:grid;grid-template-columns:2ch minmax(0,1fr) auto auto auto auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.sb-srow .n{font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);text-align:right}
+.sb-srow .t{min-width:0;overflow-wrap:anywhere}
+.sb-srow .t span{color:var(--muted);font-size:13px}
+.sb-srow .d{font:400 13px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+.sb-srow.gone .t{color:var(--bad)}
+.sb-srow .sb-x{width:26px}
+.sb-setadd{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sb-setadd select{flex:1 1 200px;max-width:100%}
+@media (max-width:480px){.sb-row{grid-template-columns:auto minmax(0,1fr) auto}.sb-row .sb-x{grid-column:3;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.sb-sw::after{transition:none}}
+</style>
 <main><div class="wrap">
   <section id="overview"></section>
   <section id="schedule" hidden></section>
   <section id="checklist" hidden></section>
+  <section id="research" hidden></section>
   <section id="venues" hidden></section>
   <section id="events" hidden></section>
   <section id="calendar" hidden></section>
+  <section id="songs" hidden></section>
+  <section id="sets" hidden></section>
   <section id="activity" hidden></section>
   <section id="playbook" hidden></section>
   <p class="note" id="foot">Loading the research…</p>
@@ -147,15 +207,16 @@ const srcs=a=>(a&&a.length)?`<div class="src">Sources: ${a.filter(isUrl).map(u=>
 const statusCls=s=>/open now/i.test(s)?['good','s-open']:/not yet/i.test(s)?['warn','s-soon']:/closed/i.test(s)?['bad','s-closed']:/rolling/i.test(s)?['info','s-roll']:['',''];
 const fitCls=f=>/^strong/i.test(f)?'good':/^poor/i.test(f)?'bad':'warn';
 const store={get(k){try{return JSON.parse(localStorage.getItem('szb.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('szb.'+k,JSON.stringify(v))}catch(e){}}};
-let D=null;const F={vRegion:'All',vPri:'Active',vCover:false,vQ:'',eGroup:'All',ePri:'Active',eStatus:'All',eFit:false,eQ:''};
+let D=null;const F={vRegion:'All',vPri:'Active',vCover:false,vReq:false,vQ:'',eGroup:'All',ePri:'Active',eStatus:'All',eFit:false,eReq:false,eQ:'',rQ:''};
 let localRm=store.get('removed')||{},sharedRm={},rmMsg='';
 const rmAll=()=>Object.assign({},localRm,sharedRm);
 const V=()=>{const r=rmAll();return D.venues.filter(v=>!r[v.id])};
 const EV=()=>{const r=rmAll();return D.events.filter(e=>!r[e.id])};
-const priPill=p=>!p?'':`<span class="pill ${p==='1'||p==='Rebook first'?'pri1':/off|no-go|skip/i.test(p)?'bad':p==='Hold'?'warn':'info'}">${/^[12]$/.test(p)?'Priority '+p:esc(p)}</span>`;
+const priPill=p=>!p?'':`<span class="pill ${p==='1'||p==='Rebook first'?'pri1':/off|no-go|skip|closed/i.test(p)?'bad':p==='Hold'?'warn':'info'}">${/^[12]$/.test(p)?'Priority '+p:esc(p)}</span>`;
 const planDl=x=>`${dd('Band plan: when',x.plan_timing)}${dd('Band plan: why it fits',x.plan_why)}${dd('Band plan: how to book',x.plan_how)}${dd('Band plan: notes',x.plan_notes)}`;
+const resDl=x=>`${dd('Next step',x.next_step)}${dd('Verdict',x.verdict?x.verdict+'. '+(x.verdict_why||''):'')}${dd('2027 status',x.status_2027)}`;
 const rmBtn=x=>`<button class="btn ghost" type="button" data-rm="${esc(x.id)}">Remove from the board</button>`;
-const priOk=(sel,p)=>sel==='All'?true:sel==='Active'?!/off list|no-go|skipping/i.test(p||''):sel==='Priority 1'?(p==='1'||p==='Rebook first'):sel==='Priority 2'?p==='2':(p||'')===sel;
+const priOk=(sel,p)=>sel==='All'?true:sel==='Active'?!/off list|no-go|skipping|closed/i.test(p||''):sel==='Priority 1'?(p==='1'||p==='Rebook first'):sel==='Priority 2'?p==='2':(p||'')===sel;
 function removedBlock(kind){const r=rmAll(),ids=Object.keys(r).filter(k=>r[k].kind===kind);if(!ids.length&&!rmMsg)return'';
   return `<h2>Removed from the board</h2>${rmMsg?`<p class="meta" role="status">${esc(rmMsg)}</p>`:''}<div class="list">${ids.map(k=>`<div class="card"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(r[k].name)}${sharedRm[k]?` <span class="meta">(by ${esc(sharedRm[k].author||'')})</span>`:' <span class="meta">(this device only)</span>'}</span><button class="chip" type="button" data-restore="${esc(k)}">Restore</button></div></div>`).join('')}</div>`}
 
@@ -167,9 +228,10 @@ function venueCard(v){
     <div class="meta">${esc([v.neighborhood,v.city].filter(x=>!blank(x)&&x!==v.city||x===v.city).filter((x,i,a)=>a.indexOf(x)===i).join(' · '))}${blank(v.capacity)?'':' · cap. '+esc(String(v.capacity).replace(/^not published\s*\(?(est[^)]*)\)?.*$/i,'$1'))}</div>
     <div class="pills">${stPill(v.id)}${priPill(v.priority)}${f?`<span class="pill fit" title="Fit for a small rock cover band">${'●'.repeat(f)}${'○'.repeat(Math.max(0,5-f))}</span>`:''}${blank(v.cover_band_friendly)&&!f?'':`<span class="pill ${cbc}">Covers: ${esc(cb)}</span>`}${(blank(v.rating)||/^not found/i.test(v.rating))?'':`<span class="pill">★ ${esc(v.rating)}</span>`}</div>
     ${f?`<div class="meta"><b>Cover:</b> ${esc(blank(v.cover_charge)?'Not published':v.cover_charge)}</div>`:`<div class="meta">${esc(v.plan_why||'')}</div>`}
+    ${v.verdict_why?`<div class="meta"><b>Verdict:</b> ${esc(v.verdict_why)}</div>`:''}
     <span class="more">Requirements, clientele, booking ▾</span></summary>
     <div class="body">${bandBlock(v)}<dl>
-    ${planDl(v)}${dd('Best for',v.best_for)}${dd('Clientele',v.clientele)}${dd('Music preferred',v.music_preferred)}${dd('Requirements',v.requirements)}${dd('Pay',v.pay_model)}${dd('Reputation',v.reputation_notes)}${dd('How to book',v.booking_instructions)}${dd('Booking contact',v.booking_contact)}${dd('Address',v.address)}${dd('Confidence in this entry',v.confidence)}
+    ${resDl(v)}${planDl(v)}${dd('Best for',v.best_for)}${dd('Clientele',v.clientele)}${dd('Music preferred',v.music_preferred)}${dd('Requirements',v.requirements)}${dd('Pay',v.pay_model)}${dd('Reputation',v.reputation_notes)}${dd('How to book',v.booking_instructions)}${dd('Booking contact',v.booking_contact)}${dd('Address',v.address)}${dd('Asked for as',v.asked_as)}${dd('What changed on this entry',v.changed)}${dd('Confidence in this entry',v.confidence)}
     </dl><div class="btns">${isUrl(v.website)?`<a class="btn ghost" href="${esc(v.website)}" target="_blank" rel="noopener">Venue site</a>`:''}${rmBtn(v)}</div>${srcs(v.source_urls)}</div></details>`;
 }
 function eventCard(e){
@@ -179,9 +241,10 @@ function eventCard(e){
     <div class="meta">${esc([e.city,e.type||e.category].filter(x=>!blank(x)).join(' · '))}</div>
     <div class="pills">${stPill(e.id)}${priPill(e.priority)}<span class="pill ${pc}">${esc(e.application_status||'Unknown')}</span>${blank(e.rock_cover_fit)?'':`<span class="pill ${fitCls(e.fit_level)}">Rock fit: ${esc(e.fit_level)}</span>`}</div>
     <div class="meta"><b>When:</b> ${esc(blank(e.dates_2027)?'TBA':e.dates_2027)}<br><b>Deadline:</b> ${esc(blank(e.application_deadline)?'Not published':e.application_deadline)}</div>
+    ${e.verdict_why?`<div class="meta"><b>Verdict:</b> ${esc(e.verdict_why)}</div>`:''}
     <span class="more">How to apply ▾</span></summary>
     <div class="body">${bandBlock(e)}<dl>
-    ${planDl(e)}${dd('How to apply',e.application_instructions)}${dd('Contact',e.contact)}${dd('Pay',e.pay)}${dd('Why it fits (or not)',e.rock_cover_fit)}${dd('Music booked',e.music_fit)}${dd('Requirements',e.requirements)}${dd('Application fee',e.application_fee)}${dd('Crowd / stage',e.attendance)}${dd('Organizer',e.organizer)}${dd('Notes',e.notes)}${dd('Confidence in this entry',e.confidence)}
+    ${resDl(e)}${planDl(e)}${dd('How to apply',e.application_instructions)}${dd('Contact',e.contact)}${dd('Pay',e.pay)}${dd('Why it fits (or not)',e.rock_cover_fit)}${dd('Music booked',e.music_fit)}${dd('Requirements',e.requirements)}${dd('Application fee',e.application_fee)}${dd('Crowd / stage',e.attendance)}${dd('Organizer',e.organizer)}${dd('Notes',e.notes)}${dd('Asked for as',e.asked_as)}${dd('What changed on this entry',e.changed)}${dd('Confidence in this entry',e.confidence)}
     </dl><div class="btns">${isUrl(e.application_link)?`<a class="btn" href="${esc(e.application_link)}" target="_blank" rel="noopener">Application page</a>`:''}${isUrl(e.website)&&e.website!==e.application_link?`<a class="btn ghost" href="${esc(e.website)}" target="_blank" rel="noopener">Event site</a>`:''}${rmBtn(e)}</div>${srcs(e.source_urls)}</div></details>`;
 }
 const chips=(key,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip" data-k="${key}" data-v="${esc(o)}" aria-pressed="${F[key]===o}">${esc(o)}</button>`).join('')}</div>`;
@@ -194,7 +257,7 @@ function renderOverview(){
   const top=V().filter(v=>v.priority==='1'||v.priority==='Rebook first');
   $('#overview').innerHTML=`
   <div class="goal"><div class="eyebrow">Band goal for 2027</div><p>${esc(D.plan.goal)}</p></div>
-  <div class="tiles"><div class="tile"><b>${V().length}</b><span>venues on the board</span></div><div class="tile"><b>${ev.length}</b><span>festivals, series &amp; events</span></div><div class="tile"><b>${open.length}</b><span>applications open now</span></div><div class="tile"><b>${ev.filter(e=>/not yet/i.test(e.application_status)).length}</b><span>opening later</span></div></div>
+  <div class="tiles"><div class="tile"><b>${V().filter(v=>v.priority!=='Closed').length}</b><span>venues on the board</span></div><div class="tile"><b>${ev.filter(e=>e.priority!=='Closed').length}</b><span>festivals, series &amp; events</span></div><div class="tile"><b>${open.length}</b><span>applications open now</span></div><div class="tile"><b>${ev.filter(e=>/not yet/i.test(e.application_status)).length}</b><span>opening later</span></div></div>
   ${standing()}<h2>Apply now</h2><p class="lede">Applications that were open when checked on ${esc(D.generated)}, soonest listed deadline first.</p>
   <div class="list">${open.map(eventCard).join('')||'<p class="meta">None confirmed open.</p>'}</div>
   <h2>Email any time</h2><p class="lede">Strong fits with rolling booking or a person to contact.</p>
@@ -231,25 +294,32 @@ function renderSchedule(){
    <div class="meta"><b>Open Thu/Fri/Sat:</b> ${esc(openTxt(mi))}</div>${outTxt(mi)?`<div class="meta"><b>Out:</b> ${esc(outTxt(mi))}</div>`:''}</div></div>`).join('')}</div>
   <h2>How the plan works</h2><ul class="plain">${D.schedule_rules.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
 }
+const RG=[['Apply now','Applications or a performer form are open.'],['Pitch','Book bands like ours, or have a clear way in. Email or call.'],['Watch','Worth a look, but nothing to apply to yet.'],['Long shot','Possible with the right idea, such as a tribute night or originals.'],['Skip','Running, but a poor fit for a rock cover band.'],['Closed or paused','Not running, as far as we could find.']];
+function renderResearch(){
+  const q=F.rQ.toLowerCase(),all=[...V(),...EV()].filter(x=>x.requested),rows=all.filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  $('#research').innerHTML=`<h2>Venue and festival research</h2><p class="lede">Every venue, festival and city concert series the band asked about, checked December 22, 2026, plus Maple Valley, which turned up along the way. Tap one for the next step, contact, requirements, pay and sources.</p>
+  <div class="filters"><input class="search" id="rq" type="search" placeholder="Search the research" value="${esc(F.rQ)}" aria-label="Search the research"><div class="count">${rows.length} of ${all.length} places</div></div>
+  ${RG.map(([g,t])=>{const r=rows.filter(x=>x.verdict===g);return r.length?`<h2>${esc(g)} (${r.length})</h2><p class="lede">${esc(t)}</p><div class="list">${r.map(x=>x.id[0]==='v'?venueCard(x):eventCard(x)).join('')}</div>`:''}).join('')}`;
+}
 function renderVenues(){
   const q=F.vQ.toLowerCase();
-  const rows=V().filter(v=>(F.vRegion==='All'||v.region===F.vRegion)&&priOk(F.vPri,v.priority)&&(!F.vCover||/^(yes|some)/i.test(v.cover_band_friendly||''))&&(!q||JSON.stringify(v).toLowerCase().includes(q)));
+  const rows=V().filter(v=>(F.vRegion==='All'||v.region===F.vRegion)&&priOk(F.vPri,v.priority)&&(!F.vReq||v.requested)&&(!F.vCover||/^(yes|some)/i.test(v.cover_band_friendly||''))&&(!q||JSON.stringify(v).toLowerCase().includes(q)));
   $('#venues').innerHTML=`<h2>Venues</h2><p class="lede">Sorted by the band's priority, then by fit. Tap a venue for the band's notes, requirements and how to book, or to remove it from the board. Off-list venues are hidden unless you pick Off list or All.</p>
-  <div class="filters">${chips('vPri',['Active','Priority 1','Priority 2','Hold','Off list','All'])}${chips('vRegion',['All',...D.regions])}<div class="chips">${toggle('vCover','Books cover bands')}</div>
+  <div class="filters">${chips('vPri',['Active','Priority 1','Priority 2','Hold','Off list','All'])}${chips('vRegion',['All',...D.regions])}<div class="chips">${toggle('vCover','Books cover bands')}${toggle('vReq','Checked Dec 22')}</div>
   <input class="search" id="vq" type="search" placeholder="Search venues, neighborhoods, genres" value="${esc(F.vQ)}" aria-label="Search venues"><div class="count">${rows.length} of ${V().length} venues</div></div>
   <div class="list">${rows.map(venueCard).join('')}</div>${removedBlock('venue')}
   <h2>Closed or not worth a pitch</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Area</th><th>Why</th></tr></thead><tbody>${(D.dropped||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.city)}</td><td>${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function renderEvents(){
   const q=F.eQ.toLowerCase();
-  const rows=EV().filter(e=>(F.eGroup==='All'||e.group===F.eGroup)&&priOk(F.ePri,e.priority)&&(F.eStatus==='All'||(e.application_status||'').toLowerCase().startsWith(F.eStatus.toLowerCase().slice(0,6)))&&(!F.eFit||/^strong/i.test(e.fit_level))&&(!q||JSON.stringify(e).toLowerCase().includes(q)));
+  const rows=EV().filter(e=>(F.eGroup==='All'||e.group===F.eGroup)&&priOk(F.ePri,e.priority)&&(F.eStatus==='All'||(e.application_status||'').toLowerCase().startsWith(F.eStatus.toLowerCase().slice(0,6)))&&(!F.eReq||e.requested)&&(!F.eFit||/^strong/i.test(e.fit_level))&&(!q||JSON.stringify(e).toLowerCase().includes(q)));
   $('#events').innerHTML=`<h2>Festivals &amp; events</h2><p class="lede">Status is as of ${esc(D.generated)}. Where 2027 isn't posted, the deadline is marked with the cycle it comes from.</p>
-  <div class="filters">${chips('ePri',['Active','Priority 1','Priority 2','Skipping','All'])}${chips('eGroup',['All',...D.groups])}${chips('eStatus',['All','Open now','Not yet open','Rolling','Closed','Unknown'])}<div class="chips">${toggle('eFit','Strong rock fit only')}</div>
+  <div class="filters">${chips('ePri',['Active','Priority 1','Priority 2','Skipping','All'])}${chips('eGroup',['All',...D.groups])}${chips('eStatus',['All','Open now','Not yet open','Rolling','Closed','Unknown'])}<div class="chips">${toggle('eFit','Strong rock fit only')}${toggle('eReq','Checked Dec 22')}</div>
   <input class="search" id="eq" type="search" placeholder="Search events, cities, organizers" value="${esc(F.eQ)}" aria-label="Search events"><div class="count">${rows.length} of ${EV().length} events</div></div>
   <div class="list">${rows.map(eventCard).join('')}</div>${removedBlock('event')}`;
 }
 function renderCalendar(){
-  const P=D.planning||{};const dated=EV().filter(e=>e.deadline_iso&&e.priority!=='Skipping').sort((a,b)=>a.deadline_iso.localeCompare(b.deadline_iso));
+  const P=D.planning||{};const dated=EV().filter(e=>e.deadline_iso&&!/^(Skipping|Closed)$/.test(e.priority)).sort((a,b)=>a.deadline_iso.localeCompare(b.deadline_iso));
   $('#calendar').innerHTML=`<h2>Application calendar</h2><p class="lede">What to work on each month so nothing closes before the band applies.</p>
   ${(P.application_calendar||[]).map(m=>`<div class="month"><b>${esc(m.month)}</b><div>${linkify(m.what_to_do)}</div></div>`).join('')}
   <h2>Deadlines with a date</h2><p class="lede">Confirmed deadlines, plus last cycle's dates moved to the same day this season as a guide. The last column shows what the organizer actually published.</p>
@@ -280,7 +350,133 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
       if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([TPL_HTML],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]).then(()=>done(true),()=>navigator.clipboard.writeText(plain).then(()=>done(true),()=>done(false)))}
       else navigator.clipboard.writeText(plain).then(()=>done(true),()=>done(false))}
     else navigator.clipboard.writeText(k==='subj'?SUBJ:LINKS[+k][1]).then(()=>done(true),()=>done(false))}catch(_){done(false)}});
-const R={overview:renderOverview,checklist:renderChecklist,schedule:renderSchedule,venues:renderVenues,events:renderEvents,calendar:renderCalendar,activity:renderActivity,playbook:renderPlaybook};
+/* ───────── Song list and Sets (changes save as shared updates, like statuses and notes) ───────── */
+const SG={f:'all',q:'',msg:'',ok:false,dirty:false};
+const SB_ERAS=['Classic Rock','80s','90s','2000s','Now','Added'];
+const sbFmt=n=>{n=Math.round(n);const m=Math.floor(n/60),r=n%60;return m+':'+(r<10?'0':'')+r};
+const sbLong=n=>{const h=Math.floor(n/3600),m=Math.round((n%3600)/60);return h?h+'h '+(m<10?'0':'')+m+'m':m+'m'};
+const sbParse=v=>{const m=/^\s*(\d{1,2}):([0-5]\d)\s*$/.exec(v);return m?(+m[1])*60+(+m[2]):null};
+const sbSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'song';
+const sbOkLink=u=>{try{const x=new URL(String(u));return x.protocol==='https:'&&/(^|\.)(youtube\.com|youtu\.be|spotify\.com|spotify\.link)$/i.test(x.hostname)}catch(e){return false}};
+const sbIds=()=>Object.keys(ST.songs);
+const sbMsg2=()=>{const m=$('#sb-msg2');if(m)m.textContent=SG.ok?'':SG.msg};
+function sbSay(m,ok){SG.msg=m;SG.ok=!!ok;sbMsg2();const n=$('#sb-msg');if(n){n.textContent=m;n.className='sb-msg'+(ok?' ok':'')}}
+
+function renderSongs(){
+  const h=$('#songs');
+  if(!h.querySelector('#sb-list')){
+    h.innerHTML=`<h2>Song list</h2><p class="lede">Every song the band plays or has played. Switch a song off and it stays here, and any set that uses it shows it in red. <span class="sb-who"></span></p>
+    <div class="sb-stats" aria-live="polite"><div><b id="sb-on">0</b>songs on</div><div><b id="sb-time">0:00</b>of music</div></div>
+    <div class="sb-tools"><input class="sb-in" id="sb-q" type="search" placeholder="Search title or artist" aria-label="Search songs" autocomplete="off">
+      <div class="sb-chips" role="group" aria-label="Filter"><button class="sb-chip" type="button" data-sbf="all" aria-pressed="true">All</button><button class="sb-chip" type="button" data-sbf="on" aria-pressed="false">On</button><button class="sb-chip" type="button" data-sbf="off" aria-pressed="false">Off</button></div>
+      <button class="sb-btn" type="button" id="sb-addtoggle" aria-expanded="false" aria-controls="sb-form">Add a song</button></div>
+    <form class="sb-form" id="sb-form" autocomplete="off" hidden>
+      <label>Song title<input class="sb-in" id="sb-title" type="text" maxlength="120" required></label>
+      <label>Artist<input class="sb-in" id="sb-artist" type="text" maxlength="120" required></label>
+      <label class="wide">Link (optional)<input class="sb-in" id="sb-link" type="url" maxlength="300" placeholder="YouTube or Spotify link"></label>
+      <button class="sb-btn" type="submit">Add</button>
+    </form>
+    <div class="sb-msg" id="sb-msg" role="status"></div>
+    <div id="sb-list"></div>
+    <p class="meta" style="margin-top:16px">Lengths are close estimates from the studio versions. Click a length to change it. Songs added here start in the Added group and can be removed with the × button.</p>`;
+  }
+  sbRefresh();
+}
+function renderSets(){
+  const h=$('#sets');
+  if(!h.querySelector('#sb-sets')){
+    h.innerHTML=`<h2>Sets</h2><p class="lede">Three themed 45-minute sets built from the songs that are on. Reorder, take songs out or add them from the list. <span class="sb-who"></span></p><div class="sb-msg" id="sb-msg2" role="status"></div><div class="sb-sets" id="sb-sets"></div>
+    <p class="meta" style="margin-top:16px">Set times are song time only, with no talking or gaps. A song turned off in the song list shows in red here until you replace it.</p>`;
+  }
+  sbRefresh();
+}
+function sbRefresh(){
+  const a=document.activeElement;
+  if(a&&a.classList&&a.classList.contains('sb-len')){SG.dirty=true;return}
+  document.querySelectorAll('.sb-who').forEach(x=>{x.textContent=ME?'Changes save for the whole band.':'This is the starting list. Join the board at the top of the page to see the band’s latest changes and make your own.'});
+  SG.dirty=false;sbList();sbSetsDraw();sbStats();
+  const m=$('#sb-msg');if(m){m.textContent=SG.msg;m.className='sb-msg'+(SG.ok?' ok':'')}
+  sbMsg2()
+}
+function sbStats(){if(!$('#sb-on'))return;let n=0,t=0;sbIds().forEach(i=>{if(ST.songs[i].on){n++;t+=ST.songs[i].sec||0}});$('#sb-on').textContent=n;$('#sb-time').textContent=sbLong(t)}
+function sbList(){
+  const host=$('#sb-list');if(!host)return;
+  if(!D){host.innerHTML='<div class="sb-empty">Loading the song list…</div>';return}
+  const all=sbIds();if(!all.length){host.innerHTML='<div class="sb-empty">No songs yet. Use Add a song to start the book.</div>';return}
+  const q=SG.q.trim().toLowerCase();let shown=0,html='';
+  SB_ERAS.concat(['Other']).forEach(era=>{
+    const rows=all.filter(i=>{const s=ST.songs[i];const e=SB_ERAS.includes(s.era)?s.era:'Other';if(e!==era)return false;if(SG.f==='on'&&!s.on)return false;if(SG.f==='off'&&s.on)return false;return !q||(s.title+' '+s.artist).toLowerCase().includes(q)})
+      .sort((a,b)=>(ST.songs[a].n||0)-(ST.songs[b].n||0)||ST.songs[a].title.localeCompare(ST.songs[b].title));
+    if(!rows.length)return;shown+=rows.length;
+    html+=`<div class="sb-era"><h3><span>${esc(era)}</span><small>${rows.filter(i=>ST.songs[i].on).length} of ${rows.length} on</small></h3>${rows.map(sbRow).join('')}</div>`;
+  });
+  host.innerHTML=html||'<div class="sb-empty">No songs match.</div>';
+}
+function sbRow(id){
+  const s=ST.songs[id];const link=sbOkLink(s.link)?` · <a href="${esc(s.link)}" target="_blank" rel="noopener">Listen</a>`:'';
+  return `<div class="sb-row${s.on?'':' off'}"><button class="sb-sw" type="button" role="switch" aria-checked="${!!s.on}" data-sbt="${esc(id)}" aria-label="${s.on?'Turn off ':'Turn on '}${esc(s.title)}"></button>
+  <div class="sb-t"><b>${esc(s.title)}</b><span>${esc(s.artist)}${link}</span></div>
+  <input class="sb-len" type="text" value="${sbFmt(s.sec||210)}" data-sbl="${esc(id)}" aria-label="Length of ${esc(s.title)}" inputmode="numeric" size="5">
+  ${s.added?`<button class="sb-x" type="button" data-sbd="${esc(id)}" title="Remove this song" aria-label="Remove ${esc(s.title)}">×</button>`:'<span></span>'}</div>`;
+}
+function sbSetsDraw(){
+  const host=$('#sb-sets');if(!host)return;
+  if(!D){host.innerHTML='<div class="sb-empty">Loading the sets…</div>';return}
+  const keys=Object.keys(ST.sets).sort((a,b)=>(ST.sets[a].pos||0)-(ST.sets[b].pos||0));
+  if(!keys.length){host.innerHTML='<div class="sb-empty">No sets yet.</div>';return}
+  host.innerHTML=keys.map(k=>{
+    const S=ST.sets[k],order=(S.order||[]).filter(i=>ST.songs[i]);
+    const tot=order.reduce((a,i)=>a+(ST.songs[i].sec||0),0),pct=Math.min(100,tot/3300*100),offN=order.filter(i=>!ST.songs[i].on).length;
+    const used=new Set(order);
+    const opts=sbIds().filter(i=>ST.songs[i].on&&!used.has(i)).sort((a,b)=>ST.songs[a].title.localeCompare(ST.songs[b].title)).map(i=>`<option value="${esc(i)}">${esc(ST.songs[i].title)} – ${esc(ST.songs[i].artist)} (${sbFmt(ST.songs[i].sec||210)})</option>`).join('');
+    return `<div class="sb-card"><h3>${esc(S.name)}</h3><p>${esc(S.blurb||'')}</p>
+    <div class="sb-meter"><span>${sbFmt(tot)}</span><div class="sb-bar"><i style="width:${pct}%"></i><u style="left:${2700/3300*100}%" title="45:00"></u></div><span>45:00 target</span></div>
+    ${offN?`<p style="color:var(--bad);margin:0 0 6px">${offN} ${offN>1?'songs are':'song is'} switched off in the song list.</p>`:''}
+    ${order.map((i,ix)=>`<div class="sb-srow${ST.songs[i].on?'':' gone'}"><span class="n">${ix+1}</span><div class="t">${esc(ST.songs[i].title)} <span>${esc(ST.songs[i].artist)}</span></div><span class="d">${sbFmt(ST.songs[i].sec||210)}</span>
+      <button class="sb-x" type="button" data-sbm="${esc(k)}|${ix}|-1" title="Move up" aria-label="Move ${esc(ST.songs[i].title)} up">↑</button>
+      <button class="sb-x" type="button" data-sbm="${esc(k)}|${ix}|1" title="Move down" aria-label="Move ${esc(ST.songs[i].title)} down">↓</button>
+      <button class="sb-x" type="button" data-sbr="${esc(k)}|${ix}" title="Take out of this set" aria-label="Remove ${esc(ST.songs[i].title)} from the set">×</button></div>`).join('')}
+    <div class="sb-setadd"><select class="sb-in" data-sbp="${esc(k)}" aria-label="Add a song to ${esc(S.name)}"><option value="">Add a song to this set…</option>${opts}</select><button class="sb-btn ghost" type="button" data-sba="${esc(k)}">Add</button></div></div>`;
+  }).join('');
+}
+async function sbPost(item,kind,value,okMsg){
+  if(!ME){sbSay('Join the board at the top of the page to change songs and sets.');return false}
+  if(value.length>1000){sbSay('That is too long to save.');return false}
+  sbSay('');const ok=await post(item,kind,value);
+  if(!ok)sbSay('That did not save. Check your connection and try again.');else if(okMsg)sbSay(okMsg,true);return ok}
+const sbWriteOrder=(k,order)=>sbPost(k,'set',order.join(' '));
+const sbToggle=id=>{const x=ST.songs[id];if(x)sbPost('s-'+id,'song',JSON.stringify({on:!x.on}))};
+const sbRemove=id=>{const x=ST.songs[id];if(x&&x.added)sbPost('s-'+id,'song','{"del":true}')};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-sbt]');if(t){sbToggle(t.dataset.sbt);return}
+  const d=e.target.closest('[data-sbd]');if(d){sbRemove(d.dataset.sbd);return}
+  const f=e.target.closest('[data-sbf]');if(f){SG.f=f.dataset.sbf;document.querySelectorAll('[data-sbf]').forEach(x=>x.setAttribute('aria-pressed',String(x===f)));sbList();return}
+  const m=e.target.closest('[data-sbm]');if(m){const[k,ix,dir]=m.dataset.sbm.split('|');const o=(ST.sets[k].order||[]).filter(i=>ST.songs[i]);const a=+ix,b=a+ +dir;if(b<0||b>=o.length)return;[o[a],o[b]]=[o[b],o[a]];sbWriteOrder(k,o);return}
+  const r=e.target.closest('[data-sbr]');if(r){const[k,ix]=r.dataset.sbr.split('|');const o=(ST.sets[k].order||[]).filter(i=>ST.songs[i]);o.splice(+ix,1);sbWriteOrder(k,o);return}
+  const a=e.target.closest('[data-sba]');if(a){const k=a.dataset.sba;const sel=document.querySelector('[data-sbp="'+CSS.escape(k)+'"]');if(!sel||!sel.value)return;const o=(ST.sets[k].order||[]).filter(i=>ST.songs[i]);sbWriteOrder(k,o.concat([sel.value]));return}
+  if(e.target.closest('#sb-addtoggle')){const fm=$('#sb-form'),o=fm.hidden;fm.hidden=!o;$('#sb-addtoggle').setAttribute('aria-expanded',String(o));if(o)$('#sb-title').focus()}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.dataset&&e.target.dataset.sbl;if(!id)return;const s=ST.songs[id];if(!s)return;
+  const v=sbParse(e.target.value);if(v===null||!secOk(v)||!ME){e.target.value=sbFmt(s.sec);if(!ME)sbSay('Join the board at the top of the page to change songs and sets.');return}
+  if(v!==s.sec)sbPost('s-'+id,'song',JSON.stringify({sec:v}));
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sb-len'))e.target.blur()});
+document.addEventListener('focusout',()=>{if(SG.dirty)setTimeout(sbRefresh,0)});
+document.addEventListener('input',e=>{if(e.target.id==='sb-q'){SG.q=e.target.value;sbList()}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='sb-form')return;e.preventDefault();
+  const title=$('#sb-title').value.trim(),artist=$('#sb-artist').value.trim(),link=$('#sb-link').value.trim();
+  if(!title||!artist){sbSay('Add a title and an artist.');return}
+  if(link&&!sbOkLink(link)){sbSay('The link has to be a YouTube or Spotify link that starts with https://.');return}
+  const low=x=>x.trim().toLowerCase(),dup=sbIds().find(i=>low(ST.songs[i].title)===low(title)&&low(ST.songs[i].artist)===low(artist));
+  if(dup){sbSay('“'+ST.songs[dup].title+'” is already on the list.');return}
+  const base=sbSlug(title).slice(0,60);let id=base,n=2;while(ST.songs[id])id=base+'-'+n++;
+  const doc={title,artist};if(link)doc.link=link;
+  if(await sbPost('s-'+id,'song',JSON.stringify(doc),'Added “'+title+'”.')){['title','artist','link'].forEach(f=>{const x=$('#sb-'+f);if(x)x.value=''})}
+});
+
+const R={research:renderResearch,songs:renderSongs,sets:renderSets,overview:renderOverview,checklist:renderChecklist,schedule:renderSchedule,venues:renderVenues,events:renderEvents,calendar:renderCalendar,activity:renderActivity,playbook:renderPlaybook};
 function show(){
   let id=(location.hash||'').slice(1);if(!R[id])id='overview';
   for(const k in R){$('#'+k).hidden=k!==id}
@@ -290,11 +486,24 @@ function show(){
 function findItem(id){return D.venues.find(v=>v.id===id)||D.events.find(v=>v.id===id)}
 const SB={url:'https://kdsnxfvuvgmazvkbwxif.supabase.co',key:'sb_publishable_-svECFZc-sBWX2nn87vTUQ_3wZr9VSO'};
 const STATUSES=['Not sent','Sent','Replied','Offered','Confirmed','Passed'];
-let ME=store.get('me')||null,UPD=[],ST={status:{},notes:{},checks:{},blackout:{}},joinMsg='',lastSync=0;
+let ME=store.get('me')||null,UPD=[],ST={status:{},notes:{},checks:{},blackout:{},songs:{},sets:{}},joinMsg='',lastSync=0;
 async function rpc(fn,body){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok){const t=await r.text();throw new Error(/bad passcode/.test(t)?'passcode':'http '+r.status)}return r.json()}
-function derive(){const st={status:{},notes:{},checks:{},blackout:{}},rm={};
+/* Songs and sets start from data.json. The band's changes are layered on top from the shared updates:
+   kind 'song' (item s-<id>, value is a small JSON patch) and kind 'set' (item set-N, value is the song ids in order). */
+const SLUG=/^[a-z0-9-]{1,80}$/;
+const baseSongs=()=>{const o={};((D&&D.songs)||[]).forEach(x=>{o[x.id]=Object.assign({},x)});return o};
+const baseSets=()=>{const o={};((D&&D.sets)||[]).forEach(x=>{o[x.id]=Object.assign({},x,{order:x.order.slice()})});return o};
+const secOk=n=>Number.isInteger(n)&&n>=20&&n<6000;
+function songPatch(u){try{const p=JSON.parse(u.value);return p&&typeof p==='object'?p:null}catch(e){return null}}
+function applySong(songs,u){const id=String(u.item_id).slice(2),p=songPatch(u);if(!p||!SLUG.test(id))return;const has=Object.prototype.hasOwnProperty.call(songs,id),x=has?songs[id]:null;
+  if(p.del){if(x&&x.added)delete songs[id];return}
+  if(!x){if(typeof p.title==='string'&&typeof p.artist==='string'&&p.title&&p.artist)songs[id]={id:id,title:p.title,artist:p.artist,link:typeof p.link==='string'?p.link:'',era:'Added',added:true,sec:secOk(p.sec)?p.sec:210,on:p.on!==false,n:1000+Object.keys(songs).length};return}
+  if(typeof p.on==='boolean')x.on=p.on;if(secOk(p.sec))x.sec=p.sec}
+function derive(){const st={status:{},notes:{},checks:{},blackout:{},songs:baseSongs(),sets:baseSets()},rm={};
   UPD.forEach(u=>{const who={author:String(u.author),at:u.created_at};
+    if(u.kind==='song'){applySong(st.songs,u);return}
+    if(u.kind==='set'){if(st.sets[u.item_id])st.sets[u.item_id].order=String(u.value).split(' ').filter(i=>SLUG.test(i));return}
     if(u.kind==='status'){if(u.value)st.status[u.item_id]=Object.assign({value:String(u.value)},who);else delete st.status[u.item_id]}
     else if(u.kind==='note'){(st.notes[u.item_id]=st.notes[u.item_id]||[]).push(Object.assign({value:String(u.value)},who))}
     else if(u.kind==='removed'){if(u.value==='1'){const it=D&&findItem(u.item_id);rm[u.item_id]={item:u.item_id,name:it?it.name:u.item_id,kind:u.item_id[0]==='e'?'event':'venue',author:who.author}}else delete rm[u.item_id]}
@@ -302,12 +511,16 @@ function derive(){const st={status:{},notes:{},checks:{},blackout:{}},rm={};
     else if(u.kind==='blackout'&&/^2027-\d\d-\d\d$/.test(u.item_id)){const d=st.blackout[u.item_id]=st.blackout[u.item_id]||{};if(u.value==='1')d[who.author]=1;else delete d[who.author]}});
   ST=st;sharedRm=rm}
 const OUT=iso=>{const base=(D.out_days[iso]||[]).slice(),extra=Object.keys(ST.blackout[iso]||{});extra.forEach(n=>{if(!base.some(b=>b.replace(' (TBD)','')===n))base.push(n)});return base.length?base:null};
-async function sync(force){if(!ME||!D)return;try{const rows=await rpc('get_updates',{p_passcode:ME.pass});lastSync=Date.now();
+async function getUpdates(pass){let all=await rpc('get_updates',{p_passcode:pass}),n=all.length;
+  while(n===1000){const page=await rpc('get_updates?order=id.asc&limit=1000&offset='+all.length,{p_passcode:pass});n=page.length;all=all.concat(page)}return all}
+let saveQ=Promise.resolve();
+async function sync(force){if(!ME||!D)return;try{const rows=await getUpdates(ME.pass);if(!ME)return;lastSync=Date.now();
     const changed=rows.length!==UPD.filter(u=>u.id).length||UPD.some(u=>!u.id);const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.closest('main');
-    if(changed||force){UPD=rows;derive();if(!typing||force)show()}}
+    if(changed||force){const got=new Set(rows.map(u=>u.id));UPD=rows.concat(UPD.filter(u=>!got.has(u.id)));derive();if(!typing||force)show()}}
   catch(e){if(e.message==='passcode'){ME=null;store.set('me',null);joinMsg='That passcode was not accepted. Enter it again.';joinUi();show()}}}
 async function post(item,kind,value){if(!ME)return false;const u={author:ME.name,item_id:item,kind:kind,value:value,created_at:new Date().toISOString()};UPD.push(u);derive();show();
-  try{u.id=await rpc('add_update',{p_passcode:ME.pass,p_author:ME.name,p_item_id:item,p_kind:kind,p_value:value});return true}
+  const args={p_passcode:ME.pass,p_author:ME.name,p_item_id:item,p_kind:kind,p_value:value};
+  try{const job=saveQ.then(()=>rpc('add_update',args));saveQ=job.catch(()=>{});u.id=await job;return true}
   catch(e){UPD=UPD.filter(x=>x!==u);derive();rmMsg='';joinMsg='That change could not be saved. Check your connection and try again.';joinUi();show();return false}}
 async function removeItem(id){const it=findItem(id);if(!it)return;rmMsg='';
   if(ME){await post(id,'removed','1');return}
@@ -328,7 +541,7 @@ function joinUi(){const el=$('#join');if(!el)return;
   el.innerHTML=ME?`<span>Updating as <b>${esc(ME.name)}</b>. Changes save for the whole band.</span> <button class="chip" type="button" id="leave">Leave</button>${joinMsg?`<div class="meta" role="status">${esc(joinMsg)}</div>`:''}`
    :`<b>Join the board</b> to update statuses, notes, the checklist and your dates.<div class="joinrow"><select class="search" id="j-name" aria-label="Your name"><option>Spencer</option><option>Vicki</option><option>Brian</option><option>Brent</option></select><input class="search" id="j-pass" type="password" autocomplete="off" placeholder="Band passcode" aria-label="Band passcode"><button class="chip" type="button" id="j-go">Join</button></div>${joinMsg?`<div class="meta" role="status">${esc(joinMsg)}</div>`:''}`}
 async function join(){const name=$('#j-name').value,pass=($('#j-pass').value||'').trim();if(!pass)return;joinMsg='Checking…';const btn=$('#j-go');if(btn)btn.disabled=true;
-  try{const rows=await rpc('get_updates',{p_passcode:pass});ME={name:name,pass:pass};store.set('me',ME);UPD=rows;joinMsg='';derive();joinUi();show()}
+  try{const rows=await getUpdates(pass);ME={name:name,pass:pass};store.set('me',ME);UPD=rows;joinMsg='';derive();joinUi();show()}
   catch(e){joinMsg=e.message==='passcode'?'That passcode was not accepted.':'Could not reach the shared board. If it has been unused for a week it may need to be woken up.';joinUi()}}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='j-go'){join();return}
@@ -341,7 +554,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.targe
 setInterval(()=>{if(document.visibilityState==='visible')sync()},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>10000)sync()});
 function renderActivity(){const name=id=>{const it=findItem(id);return it?it.name:id};
-  const line=u=>u.kind==='status'?`set <b>${esc(name(u.item_id))}</b> to ${u.value?esc(u.value):'no status'}`:u.kind==='note'?`noted on <b>${esc(name(u.item_id))}</b>: ${esc(u.value)}`:u.kind==='removed'?`${u.value==='1'?'removed':'restored'} <b>${esc(name(u.item_id))}</b>`:u.kind==='check'?`${u.value==='1'?'ticked':'unticked'} a checklist item: ${esc(((D.checklist.flatMap(g=>g.items).find(i=>i.id===u.item_id))||{text:u.item_id}).text)}`:`${u.value==='1'?'is out on':'is free again on'} <b>${esc(u.item_id)}</b>`;
+  const songName=id=>{const x=ST.songs[id];if(x)return x.title;const a=UPD.find(u=>u.kind==='song'&&u.item_id==='s-'+id&&(songPatch(u)||{}).title);return a?String(songPatch(a).title):id};
+  const songLine=u=>{const p=songPatch(u)||{},t=`<b>${esc(songName(String(u.item_id).slice(2)))}</b>`;return p.del?`removed ${t} from the song list`:p.title?`added ${t} to the song list`:typeof p.on==='boolean'?`turned ${t} ${p.on?'on':'off'} in the song list`:secOk(p.sec)?`set the length of ${t} to ${sbFmt(p.sec)}`:`changed ${t}`};
+  const line=u=>u.kind==='song'?songLine(u):u.kind==='set'?`changed the set <b>${esc((ST.sets[u.item_id]||{name:u.item_id}).name)}</b>`:u.kind==='status'?`set <b>${esc(name(u.item_id))}</b> to ${u.value?esc(u.value):'no status'}`:u.kind==='note'?`noted on <b>${esc(name(u.item_id))}</b>: ${esc(u.value)}`:u.kind==='removed'?`${u.value==='1'?'removed':'restored'} <b>${esc(name(u.item_id))}</b>`:u.kind==='check'?`${u.value==='1'?'ticked':'unticked'} a checklist item: ${esc(((D.checklist.flatMap(g=>g.items).find(i=>i.id===u.item_id))||{text:u.item_id}).text)}`:`${u.value==='1'?'is out on':'is free again on'} <b>${esc(u.item_id)}</b>`;
   $('#activity').innerHTML=`<h2>Activity</h2><p class="lede">Every change the band has made, newest first.</p>${!ME?'<p class="meta">Join the board at the top of the page to see activity.</p>':UPD.length?`<div class="list">${UPD.slice().reverse().slice(0,150).map(u=>`<div class="card"><div style="padding:10px 14px"><b>${esc(u.author)}</b> ${line(u)}<div class="meta">${esc(when(u.created_at))}</div></div></div>`).join('')}</div>`:'<p class="meta">No changes yet.</p>'}`}
 function standing(){const ids=Object.keys(ST.status);if(!ME||!ids.length)return'';const cnt={};ids.forEach(i=>{cnt[ST.status[i].value]=(cnt[ST.status[i].value]||0)+1});
   return `<h2>Where things stand</h2><div class="pills" style="margin-bottom:10px">${STATUSES.filter(s=>cnt[s]).map(s=>`<span class="pill ${stCls(s)}">${cnt[s]} ${esc(s)}</span>`).join('')}</div><div class="list">${ids.map(i=>{const it=findItem(i);return it&&!rmAll()[i]?(i[0]==='v'?venueCard(it):eventCard(it)):''}).join('')}</div>`}
@@ -362,8 +577,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(!k)return;if(ME){post(k,'check',e.target.checked?'1':'0');return}const d=store.get('checks')||{};d[k]=e.target.checked;store.set('checks',d);renderChecklist()});
 document.addEventListener('input',e=>{
-  if(e.target.id==='vq'||e.target.id==='eq'){
-    const k=e.target.id==='vq'?'vQ':'eQ';F[k]=e.target.value;const pos=e.target.selectionStart;show();
+  if(e.target.id==='vq'||e.target.id==='eq'||e.target.id==='rq'){
+    const k={vq:'vQ',eq:'eQ',rq:'rQ'}[e.target.id];F[k]=e.target.value;const pos=e.target.selectionStart;show();
     const n=$('#'+e.target.id);n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}
   }
 });
@@ -371,7 +586,7 @@ window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
 fetch('data.json').then(r=>r.json()).then(d=>{
   D=d;const s=store.get('filters');if(s){for(const k in F){if(k in s&&!/Q$/.test(k))F[k]=s[k]}}
   if(!['All',...D.regions].includes(F.vRegion))F.vRegion='All';if(!['Active','Priority 1','Priority 2','Hold','Off list','All'].includes(F.vPri))F.vPri='Active';if(!['Active','Priority 1','Priority 2','Skipping','All'].includes(F.ePri))F.ePri='Active';if(!['All',...D.groups].includes(F.eGroup))F.eGroup='All';
-  joinUi();if(ME)sync(true);$('#verified').textContent='Checked '+D.generated+'.';
+  derive();joinUi();if(ME)sync(true);$('#verified').textContent='Checked '+D.generated+'.';
   $('#foot').textContent='Application status, deadlines and contacts were read from each organizer\'s page on '+D.generated+'. Entries and notes labeled Band plan come from the band\'s own 2027 gig plan and were not re-checked. Items marked as estimates or as a previous cycle are guides, so confirm on the linked page before you apply. Ratings are as shown in search listings on that date.';
   show();
 }).catch(()=>{$('#foot').textContent='The research data could not be loaded. Reload the page to try again.'});
